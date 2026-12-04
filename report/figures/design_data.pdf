@@ -1,0 +1,54 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 820 150] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 1655 >>
+stream
+BT /F2 19 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 16.000 130.000 Tm (\(a\) Reference data) Tj ET
+BT /F1 15 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 16.000 107.000 Tm (Known equations generate the reference trajectories.) Tj ET
+q 0.9255 0.9608 0.9373 rg 0.1569 0.4549 0.3294 RG 1.5 w [] 0 d 16.0 10 244.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 85.564 68.000 Tm (True physics) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 61.350 45.000 Tm (S1 spring / S2 pendulum) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 67.573 25.000 Tm (S3 equations available) Tj ET
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 264.000 51.000 m 284.000 51.000 l S Q
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 278.000 55.000 m 284.000 51.000 l 278.000 47.000 l S Q
+q 0.9255 0.9608 0.9373 rg 0.1569 0.4549 0.3294 RG 1.5 w [] 0 d 288.0 10 244.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 324.966 68.000 Tm (Generate trajectories) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 330.627 45.000 Tm (DOP853, tolerance 1e-12) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 328.303 25.000 Tm (Reject energy error > 1e-8) Tj ET
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 536.000 51.000 m 556.000 51.000 l S Q
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 550.000 55.000 m 556.000 51.000 l 550.000 47.000 l S Q
+q 0.9255 0.9608 0.9373 rg 0.1569 0.4549 0.3294 RG 1.5 w [] 0 d 560.0 10 244.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 615.870 68.000 Tm (Check and store) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 602.242 45.000 Tm (Fixed splits for S1 and S2) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 614.296 25.000 Tm (Stored step size: 0.05) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000327 00000 n 
+0000000402 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2109
+%%EOF

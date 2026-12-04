@@ -1,0 +1,315 @@
+% AI651 mid-project report. Style: official NeurIPS 2026 (unmodified .sty).
+\documentclass{article}
+\PassOptionsToPackage{numbers,compress}{natbib}
+\usepackage[preprint]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx,xcolor,microtype}
+\usepackage[hidelinks]{hyperref}
+\makeatletter % a course report must not claim NeurIPS submission or acceptance
+\renewcommand{\@noticestring}{AI651 mid-project report, LUMS, Fall 2026. Revised 4 December 2026. Formatted with the NeurIPS 2026 style; not submitted to NeurIPS.}
+\makeatother
+\newcommand{\dt}{\Delta t}
+
+\title{Why Do Learned Simulators Drift?\\[4pt]{\large\normalfont AI-651 - DL4STG}}
+\author{Rana Taqveem Ul Hassan\\25280030 \And Saad Ali\\25280011 \And Muhammad Sami Ul Basit\\25280025}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A model can have low error on one step and still become inaccurate over a long rollout. We study why this happens using energy-conserving systems with known equations. Our main hypothesis is that a systematic energy error at each step, called the energy bias $b$, can predict long-run drift. This mid-project report covers the physics, mass--spring and pendulum datasets generated with fixed seeds, differentiable integrators, and rollout code. The largest relative energy error in the stored data was $6.3\times10^{-11}$, and the mass--spring matched its exact solution to $1.0\times10^{-10}$. We also tested the integrators on the true equations, without learning. Over 1{,}000 steps on both systems, RK4's energy error grew while leapfrog's error stayed bounded. RK4 had lower median maximum drift than leapfrog at the tested step sizes up to $\dt=0.35$, but higher drift at $0.4$. These results give a baseline for later model comparisons. Draft results from a separate prototype with one learned model (a residual MLP) suggest that $b$ tracks drift more closely than one-step error does, but they do not yet test the hypothesis.
+\end{abstract}
+
+\section{Introduction}
+A learned simulator may be trained to predict one step and then used for hundreds of steps. Each prediction becomes the next input, so small errors can build up. Ways to reduce this drift include building in energy conservation \citep{greydanus2019}, training over several steps \citep{chen2020symplectic} and adding training noise \citep{sanchez2020}. We want to understand how much each choice helps. \citet{gruver2022} found that much of the advantage of Hamiltonian networks came from modelling acceleration rather than from conserving energy.
+
+We ask how model structure, training objective and integrator affect long rollouts, and whether a one-step measurement can predict drift. Suppose energy errors add up with a fixed mean $b$ and standard deviation $s$. After $n$ steps, independent random errors grow at a scale of $\sqrt{n}\,s$, while a systematic error contributes $n|b|$. For $b\ne0$, the systematic part becomes larger when $n>(s/b)^2$. Our measured $b$ is the average relative energy change over sampled states (Eq.~\eqref{eq:bias}). A learned rollout may visit different states, and its errors may depend on earlier errors. We therefore need to test whether this simple accumulation argument applies to learned models. This is the purpose of H5. Appendix~\ref{app:hyp} lists all five hypotheses and their proposed decision rules.
+
+\paragraph{Contributions so far.} (i) Reference physics with an audited dataset for two systems (Section~\ref{sec:data}). (ii) Differentiable integrators with rules enforced in code, and a measured integration-error baseline (Section~\ref{sec:int}). (iii) Fixed interfaces, so that models, training and evaluation can be built in parallel (Section~\ref{sec:design}).
+
+\paragraph{Related work.} Neural ODEs learn a vector field \citep{chen2018neural}, while Hamiltonian networks learn an energy function \citep{greydanus2019}. Symplectic recurrent networks train through leapfrog over several steps \citep{chen2020symplectic}, and Hamiltonian graph networks combine graph structure with ODE integrators \citep{sanchez2019}. \citet{botev2021} compare different physics priors. We plan to repeat the acceleration comparison in \citet{gruver2022} under matched conditions. We will also test energy structure on a system with several degrees of freedom, compare integrators across step sizes, and examine whether $b$ predicts drift.
+
+\section{Experimental setup}
+\label{sec:setup}
+\paragraph{Systems.} The state is $x=(q,p)$ with unit masses and $H(q,p)=\tfrac12\|p\|^2+V(q)$, so $\dot q=p$ and $\dot p=-\nabla V(q)$. \textbf{S1} is a mass--spring, $V=\tfrac12q^2$. \textbf{S2} is a pendulum, $V=1-\cos q$, with its separatrix at $E=2$. \textbf{S3} is a chain of 8 masses with fixed ends, after Fermi, Pasta, Ulam and Tsingou \citep{fermi1955}. The proposal specifies the $\beta$ form, $V=\sum_i(\tfrac12r_i^2+\tfrac14r_i^4)$ with $r_i=q_{i+1}-q_i$. S3 matters because with one position variable any force $g(q)$ is the gradient of some potential. Only a system with several degrees of freedom can separate ``models acceleration'' from ``conserves energy''.
+
+\paragraph{Models (planned).} Table~\ref{tab:models} lists the planned model families. We plan to use small networks with two hidden layers and match their parameter counts within $\pm10\%$. We will report the counts once the models are implemented.
+
+\begin{table}[t]
+\centering\small
+\caption{Planned model families. Leapfrog requires $\dot q=p$ and acceleration depending only on $q$. ``Energy built in'' means that the continuous dynamics have a Hamiltonian form. This does not guarantee that numerical steps preserve the true energy. No learned model is implemented in the shared code yet.}
+\label{tab:models}
+\begin{tabular}{lllcc}
+\toprule
+Model & Learns & Dynamics & Energy built in & Leapfrog\\
+\midrule
+B1 residual MLP & state change & $x_{t+1}=x_t+h_\theta(x_t)$ & no & n/a\\
+M1 Neural ODE & vector field & $\dot x=f_\theta(x)$ & no & no\\
+M2 acceleration & acceleration & $\dot q=p,\ \dot p=g_\theta(q,p)$ & no & no\\
+M3 HNN & energy & $\dot x=J\nabla H_\theta(x)$ & yes & no\\
+M2-s & force on $q$ & $\dot q=p,\ \dot p=g_\theta(q)$ & S1, S2 only & yes\\
+M3-s & potential & $H_\theta=\tfrac12\|p\|^2+V_\theta(q)$ & yes & yes\\
+G3 (S3 only) & edge potential & $H_\theta=\tfrac12\|p\|^2+\sum_{i}V_\theta(q_{i+1}-q_i)$ & yes & yes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Training (planned).} Let $\Phi_\theta$ be one model step through its integrator. The trainer will minimise prediction error over $K$ steps,
+\begin{equation}
+\mathcal L(\theta)=\frac1K\sum_{k=1}^{K}\big\|\hat x_{t+k}-x_{t+k}\big\|^2,\qquad \hat x_{t+k}=\Phi_\theta(\hat x_{t+k-1}),\qquad \hat x_t=x_t+\epsilon,\quad \epsilon\sim\mathcal N(0,\sigma^2),
+\label{eq:loss}
+\end{equation}
+using Adam \citep{kingma2015}, $K\in\{1,5\}$ for the core runs (and $2,10,20$ for the training-horizon curve), and $\sigma\in\{0,0.01,0.03\}$. We will add independent Gaussian noise to the starting state only and use 10 seeds for each configuration. Training and rollout will use the same integrator, except in one comparison trained with RK4 and evaluated with leapfrog. The loss covers only the short $K$-step training window; the 1{,}000-step rollout is used for evaluation.
+
+\paragraph{Metrics.} The planned primary metrics are valid prediction time (VPT), the first time the standardised state RMSE exceeds 0.25, and true-energy drift,
+\begin{equation}
+D(t)=\frac{|E(t)-E(0)|}{\max(|E(0)|,\varepsilon)},\qquad \varepsilon=0.01\times\text{median training energy}.
+\label{eq:drift}
+\end{equation}
+Here $E$ is always the true energy, never a learned $H_\theta$. The one-step energy bias and spread follow the proposal,
+\begin{equation}
+b=\frac1N\sum_{i=1}^{N}\frac{E(\Phi_\theta(x_i))-E(x_i)}{E(x_i)},\qquad s=\operatorname{std}_i\left[\frac{E(\Phi_\theta(x_i))-E(x_i)}{E(x_i)}\right].
+\label{eq:bias}
+\end{equation}
+The exact dynamics conserve $E$, so $E(x_i)$ also equals the energy after an exact step. Here $N$ is the number of sampled states, and $s$ measures how much their relative one-step energy changes vary. These definitions require positive energies, as in the current datasets. We also plan to report one-step MSE, rollout error at 10, 100, 500 and 1{,}000 steps, phase error and blow-up rate. Section~\ref{sec:int} measures $D(t)$ for the oracle. Section~\ref{sec:prelim} gives draft values of VPT, drift and $b$ for B1 from a prototype.
+
+\section{Proposed design}
+\label{sec:design}
+Figure~\ref{fig:design} separates the pipeline into reference data, training, and evaluation. Training uses the training and validation splits; evaluation uses held-out reference data. Three design choices help keep the comparisons consistent.
+
+\textbf{One stepper interface.} The interface turns a model or the oracle into a function $x\mapsto x_{\text{next}}$ in physical units. The rollout code already uses this function, and the trainer and evaluator will use it too. All model families will therefore follow the same stepping convention.
+
+\textbf{Oracle path.} B0 steps the \emph{true} equations through an integrator, so no learning error is involved. The report measurements use a separate implementation of the same updates (Appendix~\ref{app:repro}). Their drift comes from numerical integration, including floating-point error. B0 gives a baseline for model comparisons, but subtracting its drift from a model's drift would not isolate learning error.
+
+\textbf{Rules in code.} The code raises an error for leapfrog on a non-separable model, Euler on a learned model, B1 at a step size it was not trained at, or a forbidden training/rollout mismatch. The config checker also rejects missing and unknown keys, so no run depends on a hidden default.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/design.pdf}
+\caption{Workflow in three parts. (a) Generate and check reference data. (b) Train a model through its one-step map and save checkpoints. (c) Roll out B0 or a frozen model, measure errors, and test the hypotheses. Green solid boxes exist in the shared code; grey dashed boxes are planned there. The separate NumPy prototype contains B1 training and evaluation (Section~\ref{sec:prelim}). S3 has equations but no shared dataset. The B0 stepper exists, while its results module is still planned.}
+\label{fig:design}
+\end{figure}
+
+We chose JAX \citep{jax2018}, Equinox \citep{kidger2021} and Optax, and the shared code enables float64. M3, M3-s and G3 will use automatic differentiation to compute their vector fields from learned energy functions. The trainer will also differentiate through the integrators and train 10 seeds in one vectorised call. These models and the trainer are not implemented yet. Appendix~\ref{app:status} gives the status of each module.
+
+\section{Data generation}
+\label{sec:data}
+We generated the reference data from the true equations, without external datasets. The sampler drew an energy uniformly from each split's range and then a state at that energy. S1 used a uniform phase. For S2, it drew $q$ uniformly from $|q|\le\arccos(1-E)$ and set $p=\pm\sqrt{2(E-1+\cos q)}$ with a random sign. This samples pendulum position uniformly within the allowed range, rather than sampling phase uniformly.
+
+The generator solved each split in one batched DOP853 call \citep{hairer1993} through SciPy \citep{virtanen2020}, with rtol = atol = $10^{-12}$. It was set to reject trajectories with relative energy error above $10^{-8}$ and stored accepted states, energies, initial conditions and times at $\dt=0.05$. Metadata recorded the seeds, solver settings and rejection counts. A separate report script checked the energy errors and sampled energy ranges, looked for shared initial states between splits, and compared S1 with its exact solution.
+
+\begin{table}[t]
+\centering\small
+\caption{Measured properties of the stored data. $\max\Delta E/E$ is the worst relative energy error over all trajectories and times. ``Exact'' is the largest state error against the closed-form S1 solution.}
+\label{tab:data}
+\begin{tabular}{llrrcccc}
+\toprule
+System & Split & ICs & Time & Planned $E$ & Realised $E$ & $\max\Delta E/E$ & Exact\\
+\midrule
+S1 & train & 500 & 40 & $[0.1,1.6]$ & $[0.103,1.598]$ & $6.5\times10^{-12}$ & $1.1\times10^{-11}$\\
+S1 & val & 100 & 40 & $[0.1,1.6]$ & $[0.115,1.591]$ & $6.5\times10^{-12}$ & $1.1\times10^{-11}$\\
+S1 & test & 100 & 400 & $[0.1,1.6]$ & $[0.106,1.590]$ & $1.4\times10^{-11}$ & $1.0\times10^{-10}$\\
+S2 & train & 500 & 40 & $[0.1,1.6]$ & $[0.101,1.593]$ & $2.0\times10^{-11}$ & --\\
+S2 & val & 100 & 40 & $[0.1,1.6]$ & $[0.109,1.596]$ & $2.1\times10^{-11}$ & --\\
+S2 & test & 100 & 400 & $[0.1,1.6]$ & $[0.133,1.597]$ & $6.3\times10^{-11}$ & --\\
+S2 & test-OOD & 100 & 400 & $[1.7,1.95]$ & $[1.700,1.945]$ & $3.6\times10^{-11}$ & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All stored splits stayed below the $10^{-8}$ energy-error threshold (Table~\ref{tab:data}). No trajectory was rejected, according to the metadata, and our checks found no shared initial condition between splits within either system. The training, validation and test splits use the same energy range on purpose. The separate S2 set just below the separatrix will test models at higher energies than those used in training. No model has been evaluated on this stored set; Section~\ref{sec:prelim} reports a draft result on a prototype set with the same energy range.
+
+\paragraph{Two changes from the proposal.} We used a solver tolerance of $10^{-12}$ rather than about $10^{-10}$. The team's 25 November update reported that the earlier tolerance gave an S1 error of $1.05\times10^{-8}$ against the exact solution over 400 time units. That exceeded the $10^{-8}$ check. We did not repeat the earlier run here; Table~\ref{tab:data} reports errors from the current files. We also stored longer trajectories: 40 time units for training and validation and 400 for test, instead of the proposal's 10 and 100. The files therefore contain at least 100 training and 1{,}000 test steps at every supported $\dt\le0.4$. A 100-step training window at $\dt=0.1$ still spans 10 time units. The shared loader takes samples at the requested step size from these files.
+
+\section{Integrators}
+\label{sec:int}
+For $\dot x=f(x)$ and, where separable, $\dot p=a(q)$, the three one-step maps with $h=\dt$ are
+\begin{align}
+\text{Euler:}\quad & x'=x+hf(x),\\
+\text{Leapfrog:}\quad & p_{1/2}=p+\tfrac h2a(q),\quad q'=q+h\,p_{1/2},\quad p'=p_{1/2}+\tfrac h2a(q'),\\
+\text{RK4:}\quad & x'=x+\tfrac h6(k_1+2k_2+2k_3+k_4),
+\end{align}
+with stages $k_1=f(x)$, $k_2=f(x+\tfrac h2k_1)$, $k_3=f(x+\tfrac h2k_2)$ and $k_4=f(x+hk_3)$. Leapfrog is the velocity-Verlet scheme \citep{verlet1967}. It is symplectic for separable Hamiltonian fields, which is why we examine whether its energy error stays bounded \citep{hairer2006}. A force that depends only on $q$ can still be non-conservative in several dimensions. Also, when the learned field is approximate, a symplectic integrator does not guarantee that the true energy is preserved. Euler is used only for the oracle.
+
+\begin{table}[t]
+\centering\small
+\caption{B0 oracle (no learning). One-step error is from $(q,p)=(1,0)$ on S1 at $\dt=0.1$. The order ratio is the error at $h=0.1$ divided by the error at $h=0.05$, at $t=1$ on S1. The drift columns give the median over the 100 test initial conditions of the largest $D(t)$ in 1{,}000 steps.}
+\label{tab:oracle}
+\begin{tabular}{lccccccc}
+\toprule
+ & One-step & \multicolumn{2}{c}{Order ratio} & \multicolumn{2}{c}{S1 largest drift} & \multicolumn{2}{c}{S2 largest drift}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Method & error in $q$ & meas. & theory & $\dt=0.1$ & $\dt=0.4$ & $\dt=0.1$ & $\dt=0.4$\\
+\midrule
+Euler & $5.0\times10^{-3}$ & 1.97 & 2 & $2.1\times10^{4}$ & $2.9\times10^{64}$ & $7.1$ & $41.8$\\
+Leapfrog & $4.2\times10^{-6}$ & 4.00 & 4 & $2.2\times10^{-3}$ & $3.5\times10^{-2}$ & $1.8\times10^{-3}$ & $3.0\times10^{-2}$\\
+RK4 & $1.4\times10^{-9}$ & 15.5 & 16 & $1.4\times10^{-5}$ & $5.4\times10^{-2}$ & $8.8\times10^{-6}$ & $3.4\times10^{-2}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/oracle.pdf}
+\caption{B0 results from the separate report script. (a) Median $D(t)$ over 100 S1 test initial conditions at $\dt=0.1$, sampled every 5 steps. (b) Median of each trajectory's maximum $D(t)$ over 1{,}000 steps; markers show the eight tested step sizes, solid curves show S1 and dashed curves S2. Euler is omitted from (b) because its drift is above the vertical range. The curves summarise variation across initial conditions; they have no confidence intervals over training seeds.}
+\label{fig:oracle}
+\end{figure}
+
+Halving the step size reduced the error by factors of 1.97 for Euler, 4.00 for leapfrog and 15.5 for RK4, close to the expected factors of 2, 4 and 16 (Table~\ref{tab:oracle}). We computed these ratios at $t=1$ using the larger absolute error in $q$ or $p$. The table's one-step column reports position error only.
+
+Euler increased S1 energy by a factor $1+\dt^2$ per step. Leapfrog's energy error stayed bounded during the tested rollouts. For each trajectory, we divided the largest drift in the second half by the largest drift in the first half. The median ratio rounded to 1.0 on both systems at every tested $\dt$. In a longer check with 10{,}000 steps at $\dt=0.1$, using the first 10 test initial conditions per system, the worst leapfrog drift stayed below 0.26\%. RK4's drift grew over time. At $\dt=0.1$, its median ratio between the two halves was about 2.0 on both systems, suggesting roughly linear growth over these rollouts. Figure~\ref{fig:oracle}a shows the S1 drift curves.
+
+\paragraph{Observation 1: step size and rollout length affect which integrator has less drift.} Over 1{,}000 steps, RK4's median maximum drift was lower than leapfrog's at the tested step sizes up to $\dt=0.35$, but higher at $0.4$ on both systems (Figure~\ref{fig:oracle}b). On S1 the values were $2.5\times10^{-2}$ versus $2.7\times10^{-2}$ at $0.35$, and $5.4\times10^{-2}$ versus $3.5\times10^{-2}$ at $0.4$. The crossover between these integrators therefore lies between the two tested step sizes. H4 asks a further question: when does integration error become larger than learned-model error? We cannot answer that yet, because the draft learned results (Section~\ref{sec:prelim}) cover one model at one step size. Each step size also covers a different physical duration, $1{,}000\dt$. If RK4's drift keeps growing while leapfrog's error stays bounded, longer rollouts could move their crossover to smaller step sizes. We must therefore specify the rollout length when testing H4.
+
+\paragraph{Observation 2: one-step bias explains the RK4 drift on S1.} For S1, the RK4 update gives $E_{k+1}/E_k=1-h^6/72+h^8/576$, so its relative one-step bias is $b=-h^6/72+h^8/576$. After $n$ steps, the exact drift is $|1-(1+b)^n|$. At $h=0.1$, the leading approximation gives $b\approx-1.39\times10^{-8}$ and $n|b|\approx1.39\times10^{-5}$ for $n=1{,}000$. The measured drift matches this estimate to the reported precision. Here the relative energy change is the same for every starting state. This explains the drift for RK4 on S1, but we still need to test whether the bias measured over sampled states predicts learned-model drift in H5.
+
+\paragraph{Observation 3: the blow-up check also needs a size limit.} Euler on S1 reaches $10^{64}$ times its initial energy at $\dt=0.4$, yet every value is finite in float64. The current rollout marks only non-finite states as blow-ups, so it would not count this run. The evaluator also needs a limit on how large the values can become.
+
+\section{Preliminary results (draft)}
+\label{sec:prelim}
+These preliminary results come from a separate NumPy prototype (\texttt{baseline\_v0}). They give an early view of B1's behaviour, but are not enough to decide whether the hypotheses hold. The prototype uses its own datasets, with 10 time units for training and validation, 100 for test, and solver tolerances of rtol = atol = $10^{-10}$. Each system has 500 training, 100 validation and 100 test trajectories. For S3, the energy range is provisionally set to $[0.5,4]$. These settings differ from the shared JAX setup, so we compare B1 with the prototype's own B0 results rather than those in Table~\ref{tab:oracle}.
+
+The only learned model in this pilot is B1, a residual MLP with two hidden layers of 64 tanh units. The reported runs used $K=1$, no training noise ($\sigma=0$), $\dt=0.1$, 20{,}000 Adam steps and 10 seeds. Table~\ref{tab:prelim} reports the final checkpoints, evaluated over 1{,}000 steps.
+
+\begin{table}[ht]
+\centering\small
+\caption{Preliminary prototype results at $\dt=0.1$, with B0 leapfrog for comparison. MSE measures one-step error in standardised state units. VPT is averaged over initial conditions and capped at 100 time units. Drift is the geometric mean of $D(t)$ at step 1{,}000 over initial conditions and, for B1, seeds. B1 MSE, VPT and $|b|$ are arithmetic means over seeds. Brackets give 95\% bootstrap intervals over the 10 seeds, with drift intervals transformed from log space. B0 has no training seeds.}
+\label{tab:prelim}
+\begin{tabular}{llcccc}
+\toprule
+Test set & Stepper & MSE & VPT & Drift & $1{,}000\,|b|$\\
+\midrule
+S1 & B1 & $6.0\times10^{-9}$ & 100 (cap) & 0.8\% [0.5, 1.1] & 0.7\%\\
+S1 & B0 leapfrog & $1.6\times10^{-8}$ & 100 (cap) & 0.07\% & 0.3\%\\
+S2 & B1 & $1.0\times10^{-8}$ & 95.8 [94.0, 97.5] & 1.1\% [0.8, 1.6] & 0.9\%\\
+S2 & B0 leapfrog & $9.2\times10^{-9}$ & 100 (cap) & 0.05\% & 0.06\%\\
+S2 OOD & B1 & $1.1\times10^{-5}$ & 8.8 [7.9, 9.8] & 3.2\% [2.0, 5.2] & 4.2\%\\
+S3 & B1 & $3.0\times10^{-4}$ & 4.4 [3.7, 5.3] & 23\% [22, 25] & 29\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Similar one-step error, different drift.} B1 and B0 leapfrog had one-step errors of similar size on S1 and S2, with B1's error lower on S1. Their final energy drift differed much more. B1's drift was about 11 times as large on S1 and 25 times as large on S2, using the saved values before rounding (Table~\ref{tab:prelim}). A low one-step error did not ensure low drift in these comparisons.
+
+\paragraph{Bias and drift.} For B1, $1{,}000\,|b|$ was within about 35\% of the measured final drift on all four test sets in Table~\ref{tab:prelim}. This is only a rough comparison: $|b|$ is averaged arithmetically over seeds, while drift uses a geometric mean. The prototype computes $b$ from 10{,}000 sampled reference states for each evaluation, rather than from the model's free rollout.
+
+The saved checkpoint summary also showed a stronger correlation between $|b|$ and final drift than between one-step MSE and final drift. Across 100 seed--checkpoint pairs per system (10 seeds, 10 checkpoints each), Spearman correlations for $|b|$ were 0.94, 0.95 and 0.65 on S1, S2 and S3. The corresponding correlations for MSE were 0.74, 0.70 and 0.38. These results agree with the direction predicted by H5, but training progress may affect both the predictors and drift. Checkpoints from the same seed are also not independent, and the pilot covers only B1. We still need the planned comparison at fixed checkpoint indices and the checkpoint-selection test before reaching a conclusion on H5. Leapfrog gives a useful contrast: on S1, $1{,}000\,|b|$ was about four times its final drift, so simply adding up the sampled bias did not predict its drift as closely.
+
+\paragraph{What needs further checking.} Both B1 and B0 leapfrog reached the VPT cap on S1, so this metric could not separate them within 100 time units. On S2, B1's mean VPT fell from 95.8 on the usual test set to 8.8 on the higher-energy set. Its predictions therefore became inaccurate much sooner outside the training energy range. On S3, B1's mean VPT was 4.4, compared with 99.8 for B0 RK4 in the saved prototype summary. We need to examine the model size and training setup, but these results alone do not show which choice caused the short prediction time.
+
+\section{Next steps}
+\label{sec:next}
+\begin{table}[t]
+\centering\small
+\caption{Remaining work. Milestones and owners follow the proposal; the Dec 3--7 split is proposed here.}
+\label{tab:next}
+\begin{tabularx}{\linewidth}{llX}
+\toprule
+When & Owner & Work\\
+\midrule
+Now & all & Agree the S3 energy range and data sizes, and the open items in Appendix~\ref{app:open}\\
+Dec 3--7 & Rana & S3 data; B0 results module; oracle sweep on S3\\
+Dec 3--7 & Saad & B1 and M1, then M2, M3 and the separable models; $K$-step trainer\\
+Dec 3--7 & Sami & Metrics, blow-up threshold, $b$ and $s$; timing pilot with Saad\\
+Dec 8--14 & all & Freeze H1--H5 decision rules; G3; matched comparisons; $\dt$ sweep\\
+Dec 15--22 & all & Replicated runs (660 planned), bootstrap analysis, verdicts, final report\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Table~\ref{tab:next} gives the plan. The main risk is time: the models, trainer and evaluator need to be ready in the first week of December. If time runs short, we will cut the optional sweeps first and keep the core runs. Another risk is that $b$ may vary across seeds and checkpoints. It may also change with training progress without explaining drift. We will therefore compare $b$ with drift both at the same checkpoint index and across checkpoints.
+
+\paragraph{Limitations.} The main results cover data quality and integration error. Section~\ref{sec:prelim} adds draft results for one learned model from a prototype with different data; its raw runs and checkpoints are not stored with the code. The shared code has no S3 dataset or learned model, so we cannot yet make the comparison across several degrees of freedom required by H2b. The oracle results summarise different initial conditions, not repeated training seeds. They cannot show how much learned-model results vary across seeds. Tables~\ref{tab:data} and~\ref{tab:oracle} also come from a separate script, rather than the project's evaluator (Appendix~\ref{app:repro}).
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Hypotheses and decision rules}
+\label{app:hyp}
+These rules come from the proposal of 13 November 2026. They describe what we plan to test, not what the current results show. The analysis will use 95\% bootstrap confidence intervals over 10 seeds for each system. Some test criteria still need to be defined before the main runs (Appendix~\ref{app:open}). We have not changed the rules based on the oracle results.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+H1 & Within each model class, one-step MSE correlates weakly with VPT: the CI upper bound of Spearman $|\rho|$ is below 0.5 in at least 2 of 3 systems.\\
+H2a & M2 closes more than half of the gap between M1 and M3 in VPT and energy drift: the CI of $r=(e_{M1}-e_{M2})/(e_{M1}-e_{M3})$ is above 0.5.\\
+H2b & With leapfrog, M2-s and M3-s do not differ in energy drift on S1 and S2, but M2-s drifts significantly more on S3.\\
+H3 & Rollout training ($K=1\to5\to20$) raises VPT, more for M1 and B1 than for M3; noise $\sigma=0.01$ recovers at least half of the $K=5$ gain.\\
+H4 & With matched training, leapfrog keeps the energy error of Hamiltonian models bounded for all $\dt\in\{0.05,\dots,0.4\}$, while RK4 drifts for $\dt\ge0.2$; the crossover $\dt^\ast$ is reported.\\
+H5 & $b$ predicts 1{,}000-step drift better than one-step MSE (paired-bootstrap CI of the difference in $\rho$ above 0). Choosing checkpoints by lowest $|b|$ gives longer VPT than choosing by validation loss (paired CI above 0).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Implementation status}
+\label{app:status}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lllX}
+\toprule
+Module & Owner & Status & Notes\\
+\midrule
+\texttt{physics/systems} & Rana & done & S1, S2, S3; S3 takes $\alpha$ and $\beta$ as explicit arguments\\
+\texttt{physics/generate}, \texttt{checks} & Rana & done (S1, S2) & S3 refused until its sizes and energy range are set\\
+\texttt{integrators} & Rana & done & RK4, leapfrog, Euler, guards, gradient test\\
+\texttt{contracts}, \texttt{common} & shared & done & system, model and metrics-row interfaces\\
+\texttt{train/config} & Saad & done & strict checker; some values still null\\
+\texttt{eval/rollout} & Sami & done & non-finite states frozen as NaN\\
+B0 results module & Rana & not started & stepper exists; sweep done by report script\\
+\texttt{models/} & Saad & not started & package is empty; B1 exists only in \texttt{baseline\_v0}\\
+trainer & Saad & not started & config only\\
+metrics, $b$, \texttt{analysis/} & Sami & prototype only & in \texttt{baseline\_v0}; not ported to the shared package\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The status describes the branch \texttt{rana/foundations} at commit \texttt{611abdc}.
+
+\section{Full oracle sweep}
+\label{app:sweep}
+For each trajectory, we took the largest $D(t)$ over 1{,}000 steps. The table reports the median over 100 test initial conditions, computed by \texttt{report/measure.py} and saved in \texttt{report/measured.json}. Each row covers $1{,}000\dt$ time units. Values are rounded as in Table~\ref{tab:oracle}.
+\begin{center}\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{S1} & \multicolumn{3}{c}{S2}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$\dt$ & Euler & Leapfrog & RK4 & Euler & Leapfrog & RK4\\
+\midrule
+0.05 & $1.1\times10^{1}$ & $5.4\times10^{-4}$ & $2.2\times10^{-7}$ & $1.9\times10^{0}$ & $4.6\times10^{-4}$ & $1.5\times10^{-7}$\\
+0.10 & $2.1\times10^{4}$ & $2.2\times10^{-3}$ & $1.4\times10^{-5}$ & $7.1\times10^{0}$ & $1.8\times10^{-3}$ & $8.8\times10^{-6}$\\
+0.15 & $4.6\times10^{9}$ & $4.8\times10^{-3}$ & $1.6\times10^{-4}$ & $1.5\times10^{1}$ & $4.1\times10^{-3}$ & $9.9\times10^{-5}$\\
+0.20 & $1.1\times10^{17}$ & $8.6\times10^{-3}$ & $8.8\times10^{-4}$ & $2.6\times10^{1}$ & $7.4\times10^{-3}$ & $5.5\times10^{-4}$\\
+0.25 & $2.1\times10^{26}$ & $1.3\times10^{-2}$ & $3.4\times10^{-3}$ & $3.7\times10^{1}$ & $1.2\times10^{-2}$ & $2.1\times10^{-3}$\\
+0.30 & $2.7\times10^{37}$ & $1.9\times10^{-2}$ & $1.0\times10^{-2}$ & $4.5\times10^{1}$ & $1.7\times10^{-2}$ & $6.2\times10^{-3}$\\
+0.35 & $1.5\times10^{50}$ & $2.7\times10^{-2}$ & $2.5\times10^{-2}$ & $4.6\times10^{1}$ & $2.3\times10^{-2}$ & $1.5\times10^{-2}$\\
+0.40 & $2.9\times10^{64}$ & $3.5\times10^{-2}$ & $5.4\times10^{-2}$ & $4.2\times10^{1}$ & $3.0\times10^{-2}$ & $3.4\times10^{-2}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Reproducibility}
+\label{app:repro}
+\textbf{Data.} Run \texttt{python -m whydrift.physics.generate -{}-system s1} (and \texttt{s2}), then \texttt{python -m whydrift.physics.checks -{}-system s1}. Split seeds are 101--103 for S1 and 201--204 for S2. Dependency versions are pinned in \texttt{pyproject.toml}.
+
+\textbf{Numbers in this report.} Tables~\ref{tab:data} and~\ref{tab:oracle}, Figure~\ref{fig:oracle} and Appendix~\ref{app:sweep} come from \texttt{report/measure.py}. We reran this script on the stored datasets on 4 December 2026. It uses only the Python standard library and reads the stored files directly, with its own implementation of the three integrator updates. The output file, \texttt{report/measured.json}, contains the data checks, order ratios, full step-size sweep, ratios between rollout halves and longer leapfrog runs. This checks the report's measurements, but does not run or test the JAX code. The earlier tolerance comparison and 84-test result come from the team's 25 November update.
+
+\textbf{Preliminary results.} Table~\ref{tab:prelim} uses \texttt{baseline\_summary.csv}, and the checkpoint correlations use \texttt{h5\_pilot\_spearman.csv}, both in \texttt{baseline\_v0/results/} (3 December 2026). We checked the reported values against these summaries and reviewed the evaluation and aggregation code. The raw runs and checkpoints are not included, so we could not recompute the summaries or correlations. We have not rerun training. To regenerate the results, run \texttt{python -m drift.physics.generate}, \texttt{python scripts/run\_baseline.py} and \texttt{python scripts/summarise.py} from \texttt{baseline\_v0}. The saved oracle bias and drift for RK4 on S1 at $\dt=0.1$ agree with Observation~2.
+
+\textbf{Tests.} The project suite covers physics, data, integrators, rollout, configs and interfaces. It last passed in full (84 tests) on 25 November 2026 and was not re-run for this draft.
+
+\section{Open decisions}
+\label{app:open}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+S3 form & The proposal fixes $\beta$-FPUT with $V=\tfrac12r^2+\tfrac14r^4$. The repository README still lists $\alpha$-FPUT as a suggestion. This report follows the proposal.\\
+S3 data & Energy range and split sizes are not set in the shared code.\\
+Definition of $b$ & The proposal uses the relative form of Eq.~\eqref{eq:bias}. The README lists an absolute form. This report follows the proposal.\\
+S1 energy range & $[0.1,1.6]$ mirrors S2; the proposal gives no S1 range.\\
+Rollout horizon & 1{,}000 steps at every $\dt$ (as coded) or a fixed time of 100 units. This affects H4 directly (Observation~1).\\
+Step-size grid & Four values are allowed for learned models; the oracle here uses eight.\\
+Retraining & The proposal trains each model through its rollout integrator; whether to retrain at every $\dt$ is open in the README.\\
+Precision & float32 or float64 for training.\\
+Decision rules & Agree what counts as ``do not differ'' in H2b, bounded error in H4, and integration error becoming larger than learned-model error. Decide whether H5 compares signed correlations or their magnitudes. Use validation states to select checkpoints and test states to report results.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{document}
