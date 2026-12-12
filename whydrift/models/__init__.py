@@ -1,1 +1,6 @@
-"""Models B1, M1, M2, M3, M2s, M3s, G3. Owner: Saad. Each implements contracts.Model."""
+"""Learned models implementing contracts.Model. M3 and M3s are available."""
+
+from whydrift.models.m3 import HamiltonianNN
+from whydrift.models.separable import SeparableHNN
+
+__all__ = ["HamiltonianNN", "SeparableHNN"]

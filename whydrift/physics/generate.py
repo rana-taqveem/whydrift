@@ -54,6 +54,7 @@ MAX_ATTEMPTS = 50
 
 
 def integrate(system, x0: np.ndarray, t_end: float, dt: float = STORED_DT):
+    
     """Batched DOP853 solve of all initial conditions at once. Returns states [N, T+1, d], t [T+1]."""
     n_ic, d = x0.shape
     n_t = int(round(t_end / dt))
@@ -66,8 +67,10 @@ def integrate(system, x0: np.ndarray, t_end: float, dt: float = STORED_DT):
 
     sol = solve_ivp(rhs, (0.0, t[-1]), x0.ravel(), method="DOP853",
                     t_eval=t, rtol=RTOL, atol=ATOL)
+    
     if not sol.success:
         raise RuntimeError(f"solve_ivp failed: {sol.message}")
+    
     return sol.y.reshape(n_ic, d, n_t + 1).transpose(0, 2, 1), t
 
 
@@ -80,17 +83,24 @@ def relative_energy_error(system, states: np.ndarray) -> np.ndarray:
 def generate_split(system, n: int, time: float, e_range, seed: int):
     """Sample, integrate, reject and resample until n valid trajectories exist."""
     kept, n_rejected = [], 0
+    
     for attempt in range(MAX_ATTEMPTS):
         need = n - sum(len(k) for k in kept)
         if need == 0:
             break
+        
         x0 = np.asarray(system.sample_x0(need, e_range, seed * 1000 + attempt))
+        
         states, t = integrate(system, x0, time)
+        
         ok = (relative_energy_error(system, states) <= ENERGY_TOL) & system.trajectory_ok(states)
+        
         kept.append(states[ok])
         n_rejected += int((~ok).sum())
+    
     else:
         raise RuntimeError(f"could not fill split after {MAX_ATTEMPTS} attempts")
+    
     states = np.concatenate(kept)[:n]
     return states, t, n_rejected
 
@@ -98,20 +108,29 @@ def generate_split(system, n: int, time: float, e_range, seed: int):
 def generate(system_name: str, out_dir="data", small: bool = False, system_kwargs=None):
     if system_name not in SPLITS:
         raise ValueError(f"no split plan for {system_name!r} yet (S3 sizes and energy range are [OPEN])")
+    
     system = make_system(system_name, **(system_kwargs or {}))
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    
     meta = dict(system=system_name, system_kwargs=system_kwargs or {}, stored_dt=STORED_DT,
                 rtol=RTOL, atol=ATOL, energy_tol=ENERGY_TOL, small=small, splits={})
+    
     for split, spec in SPLITS[system_name].items():
+        
         n = SMALL_N[split] if small else spec["n"]
+        
         states, t, n_rej = generate_split(system, n, spec["time"], spec["e_range"], spec["seed"])
+        
         energy = np.asarray(system.energy(states))
+        
         np.savez(out / f"{system_name}_{split}.npz",
                  states=states, energy=energy, x0=states[:, 0], t=t)
+        
         meta["splits"][split] = dict(n=n, time=spec["time"], n_samples=len(t),
                                      e_range=list(spec["e_range"]), seed=spec["seed"],
                                      n_rejected=n_rej)
+    
     (out / f"{system_name}_meta.json").write_text(json.dumps(meta, indent=2))
     return meta
 

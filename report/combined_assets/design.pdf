@@ -1,0 +1,106 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 820 492] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 6459 >>
+stream
+BT /F2 19 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 16.000 472.000 Tm (\(a\) Reference data) Tj ET
+BT /F1 15 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 16.000 449.000 Tm (Known equations generate the reference trajectories.) Tj ET
+q 0.9255 0.9608 0.9373 rg 0.1569 0.4549 0.3294 RG 1.5 w [] 0 d 16.0 352 244.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 85.564 410.000 Tm (True physics) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 61.350 387.000 Tm (S1 spring / S2 pendulum) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 67.573 367.000 Tm (S3 equations available) Tj ET
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 264.000 393.000 m 284.000 393.000 l S Q
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 278.000 397.000 m 284.000 393.000 l 278.000 389.000 l S Q
+q 0.9255 0.9608 0.9373 rg 0.1569 0.4549 0.3294 RG 1.5 w [] 0 d 288.0 352 244.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 324.966 410.000 Tm (Generate trajectories) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 330.627 387.000 Tm (DOP853, tolerance 1e-12) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 328.303 367.000 Tm (Reject energy error > 1e-8) Tj ET
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 536.000 393.000 m 556.000 393.000 l S Q
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 550.000 397.000 m 556.000 393.000 l 550.000 389.000 l S Q
+q 0.9255 0.9608 0.9373 rg 0.1569 0.4549 0.3294 RG 1.5 w [] 0 d 560.0 352 244.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 615.870 410.000 Tm (Check and store) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 602.242 387.000 Tm (Fixed splits for S1 and S2) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 614.296 367.000 Tm (Stored step size: 0.05) Tj ET
+BT /F2 19 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 16.000 318.000 Tm (\(b\) Training) Tj ET
+BT /F1 15 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 16.000 295.000 Tm (Inputs: training and validation data, model, K, noise and step size.) Tj ET
+q 1.0000 1.0000 1.0000 rg 0.5137 0.5647 0.6118 RG 1.5 w [6 4] 0 d 16.0 198 176.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 43.539 256.000 Tm (Learned model) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 47.195 233.000 Tm (B1 or learned field) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 30.073 213.000 Tm (Shared models planned) Tj ET
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 196.000 239.000 m 216.000 239.000 l S Q
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 210.000 243.000 m 216.000 239.000 l 210.000 235.000 l S Q
+q 0.9255 0.9608 0.9373 rg 0.1569 0.4549 0.3294 RG 1.5 w [] 0 d 220.0 198 176.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 251.322 256.000 Tm (One-step map) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 239.533 233.000 Tm (Direct B1 or integrator) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 239.911 213.000 Tm (RK4 / leapfrog guards) Tj ET
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 400.000 239.000 m 420.000 239.000 l S Q
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 414.000 243.000 m 420.000 239.000 l 414.000 235.000 l S Q
+q 1.0000 1.0000 1.0000 rg 0.5137 0.5647 0.6118 RG 1.5 w [6 4] 0 d 424.0 198 176.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 456.741 256.000 Tm (K-step trainer) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 441.587 233.000 Tm (Short training windows) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 448.965 213.000 Tm (10 seeds per setting) Tj ET
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 604.000 239.000 m 624.000 239.000 l S Q
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 618.000 243.000 m 624.000 239.000 l 618.000 235.000 l S Q
+q 1.0000 1.0000 1.0000 rg 0.5137 0.5647 0.6118 RG 1.5 w [6 4] 0 d 628.0 198 176.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 664.991 256.000 Tm (Checkpoints) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 647.526 233.000 Tm (Save at fixed intervals) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 642.472 213.000 Tm (Parameters and scaling) Tj ET
+BT /F2 19 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 16.000 164.000 Tm (\(c\) Evaluation and analysis) Tj ET
+BT /F1 15 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 16.000 141.000 Tm (Inputs: B0 oracle or a frozen checkpoint, plus held-out reference data.) Tj ET
+q 0.9255 0.9608 0.9373 rg 0.1569 0.4549 0.3294 RG 1.5 w [] 0 d 16.0 44 176.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 57.242 102.000 Tm (Free rollout) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 35.526 79.000 Tm (Feed predictions back) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 67.810 59.000 Tm (1,000 steps) Tj ET
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 196.000 85.000 m 216.000 85.000 l S Q
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 210.000 89.000 m 216.000 85.000 l 210.000 81.000 l S Q
+q 1.0000 1.0000 1.0000 rg 0.5137 0.5647 0.6118 RG 1.5 w [6 4] 0 d 220.0 44 176.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 246.588 102.000 Tm (Measure errors) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 229.411 79.000 Tm (VPT and true-energy drift) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 227.850 59.000 Tm (One-step MSE and bias b) Tj ET
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 400.000 85.000 m 420.000 85.000 l S Q
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 414.000 89.000 m 420.000 85.000 l 414.000 81.000 l S Q
+q 1.0000 1.0000 1.0000 rg 0.5137 0.5647 0.6118 RG 1.5 w [6 4] 0 d 424.0 44 176.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 454.379 102.000 Tm (Compare runs) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 459.087 79.000 Tm (Matched settings) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 445.857 59.000 Tm (Bootstrap over seeds) Tj ET
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 604.000 85.000 m 624.000 85.000 l S Q
+q 0.3216 0.3804 0.4392 RG 1.8 w [] 0 d 618.000 89.000 m 624.000 85.000 l 618.000 81.000 l S Q
+q 1.0000 1.0000 1.0000 rg 0.5137 0.5647 0.6118 RG 1.5 w [6 4] 0 d 628.0 44 176.0 82 re B Q
+BT /F2 17 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 671.605 102.000 Tm (Test H1-H5) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 635.080 79.000 Tm (Correlations and selection) Tj ET
+BT /F1 14 Tf 0.3216 0.3804 0.4392 rg 1 0 0 1 635.850 59.000 Tm (Report supported findings) Tj ET
+q 0.9255 0.9608 0.9373 rg 0.1569 0.4549 0.3294 RG 1.5 w [] 0 d 16 5 18 12 re B Q
+BT /F1 14 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 42.000 6.000 Tm (In shared code) Tj ET
+q 1.0000 1.0000 1.0000 rg 0.5137 0.5647 0.6118 RG 1.5 w [6 4] 0 d 185 5 18 12 re B Q
+BT /F1 14 Tf 0.1255 0.1725 0.2196 rg 1 0 0 1 211.000 6.000 Tm (Planned in shared code; separate B1 prototype exists) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000327 00000 n 
+0000000402 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+6913
+%%EOF

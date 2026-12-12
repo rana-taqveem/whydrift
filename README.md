@@ -3,7 +3,7 @@
 AI651 (Deep Learning for Time, Space, and Graphs), LUMS, Fall 2026 · Track E / Idea 1
 Team: Saad Ali · Rana Taqveem Ul Hassan · Muhammad Sami Ul Basit
 
-> **Status: pre-implementation.** The proposal is approved in outline. Nothing is built yet.
+> **Status: implementation in progress.** Shared physics, S1/S2 reference generation, integrators, rollout support, configuration checks, and M3/M3s Hamiltonian models are implemented. The full trainer and drift evaluator remain planned. See [HNN implementation](docs/hnn.md) and [12 December status](docs/status/2026-12-12.md).
 > This README is the working spec. Refine it with the team before writing code.
 > Items marked **[PROPOSED]** are our own suggestions, not in the proposal. Items marked **[OPEN]** are undecided.
 

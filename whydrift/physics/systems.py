@@ -82,14 +82,17 @@ class Pendulum(_Separable):
 
     def sample_x0(self, n_ic, e_range, seed):
         lo, hi = e_range
+        
         if not (0 < lo <= hi < 2):
             raise ValueError(f"S2 energies must lie in (0, 2) to stay below the separatrix, got {e_range}")
+        
         rng = np.random.default_rng(seed)
         e = rng.uniform(lo, hi, size=n_ic)
         q_max = np.arccos(1.0 - e)
         q = rng.uniform(-1.0, 1.0, size=n_ic) * q_max
         sign = rng.choice([-1.0, 1.0], size=n_ic)
         p = sign * np.sqrt(np.maximum(2.0 * (e - 1.0 + np.cos(q)), 0.0))
+        
         return jnp.asarray(np.stack([q, p], axis=-1))
 
 
