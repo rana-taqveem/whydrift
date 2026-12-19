@@ -34,8 +34,16 @@ MAX_DT = max(DT_SWEEP)
 TRAIN_TIME = TRAIN_STEPS * MAX_DT  # 40 time units
 TEST_TIME = TEST_STEPS * MAX_DT  # 400 time units
 
-# [PROPOSED] split plan. S1's energy range is not in the proposal; it mirrors S2's.
-# S3's range and sizes are [OPEN] until the FPUT form is chosen.
+# Split plan. S1's energy range is not in the proposal; it mirrors S2's.
+# S3 (beta-FPUT, beta = 1) range and sizes are locked in DECISIONS.md section 1.
+SYSTEM_KWARGS = {"s1": {}, "s2": {}, "s3": dict(alpha=0.0, beta=1.0)}
+
+
+def system_for(name: str):
+    """The project's system by name, with its locked parameters (S3: beta-FPUT, beta = 1)."""
+    return make_system(name, **SYSTEM_KWARGS[name])
+
+
 SPLITS = {
     "s1": {
         "train": dict(n=500, time=TRAIN_TIME, e_range=(0.1, 1.6), seed=101),
@@ -47,6 +55,11 @@ SPLITS = {
         "val": dict(n=100, time=TRAIN_TIME, e_range=(0.1, 1.6), seed=202),
         "test": dict(n=100, time=TEST_TIME, e_range=(0.1, 1.6), seed=203),
         "test_ood": dict(n=100, time=TEST_TIME, e_range=(1.7, 1.95), seed=204),
+    },
+    "s3": {
+        "train": dict(n=500, time=TRAIN_TIME, e_range=(0.5, 4.0), seed=301),
+        "val": dict(n=100, time=TRAIN_TIME, e_range=(0.5, 4.0), seed=302),
+        "test": dict(n=100, time=TEST_TIME, e_range=(0.5, 4.0), seed=303),
     },
 }
 SMALL_N = {"train": 8, "val": 4, "test": 4, "test_ood": 4}
@@ -107,9 +120,11 @@ def generate_split(system, n: int, time: float, e_range, seed: int):
 
 def generate(system_name: str, out_dir="data", small: bool = False, system_kwargs=None):
     if system_name not in SPLITS:
-        raise ValueError(f"no split plan for {system_name!r} yet (S3 sizes and energy range are [OPEN])")
+        raise ValueError(f"no split plan for {system_name!r}")
     
-    system = make_system(system_name, **(system_kwargs or {}))
+    if system_kwargs is None:
+        system_kwargs = SYSTEM_KWARGS[system_name]
+    system = make_system(system_name, **system_kwargs)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     

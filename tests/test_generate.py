@@ -103,6 +103,13 @@ def test_audit_passes_on_generated_data(small_data):
     assert rows and all(r["ok"] for r in rows)
 
 
-def test_s3_has_no_split_plan_yet(tmp_path):
-    with pytest.raises(ValueError, match="OPEN"):
-        generate("s3", tmp_path, small=True, system_kwargs=dict(alpha=0.25, beta=0.0))
+def test_s3_split_plan_is_the_locked_beta_fput():
+    # DECISIONS.md section 1: beta-FPUT (alpha = 0, beta = 1), E in [0.5, 4.0], 500/100/100.
+    from whydrift.physics.generate import SYSTEM_KWARGS, system_for
+    assert SYSTEM_KWARGS["s3"] == dict(alpha=0.0, beta=1.0)
+    plan = SPLITS["s3"]
+    assert {k: v["n"] for k, v in plan.items()} == dict(train=500, val=100, test=100)
+    assert all(v["e_range"] == (0.5, 4.0) for v in plan.values())
+    assert plan["train"]["time"] == TRAIN_TIME and plan["test"]["time"] == TEST_TIME
+    s3 = system_for("s3")
+    assert s3.dim == 16 and s3.barrier_r is None  # beta-FPUT has no escape barrier

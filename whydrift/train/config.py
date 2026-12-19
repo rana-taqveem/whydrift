@@ -72,7 +72,9 @@ def validate(cfg: dict, complete: bool = False) -> dict:
             fail("training and rollout integrators must match, except the single rk4 -> leapfrog mismatch cell")
 
     if complete:
-        nulls = [k for k in OPEN_KEYS if cfg[k] is None] + \
+        # target_params only matters when width is chosen automatically.
+        open_keys = OPEN_KEYS if cfg["width"] == "auto" else OPEN_KEYS - {"target_params"}
+        nulls = [k for k in open_keys if cfg[k] is None] + \
                 [f"optimizer.{k}" for k in OPEN_OPTIMIZER_KEYS if opt[k] is None]
         if nulls:
             fail(f"still null (decide before a real run): {sorted(nulls)}")
