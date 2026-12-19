@@ -46,7 +46,7 @@ There is nothing to buy or download. We integrate the true equations with SciPy,
 |---|---|---|
 | S1 mass–spring | q̇ = p, ṗ = −q | E = ½p² + ½q² |
 | S2 pendulum | q̇ = p, ṗ = −sin q | E = ½p² + (1 − cos q); goes over the top at E = 2 |
-| S3 FPUT chain (8 masses, 16-number state) | **[PROPOSED]** α-FPUT, fixed ends q₀ = q₉ = 0 | E = Σ ½pᵢ² + Σ [½(q_{i+1}−q_i)² + (α/3)(q_{i+1}−q_i)³] |
+| S3 FPUT chain (8 masses, 16-number state) | β-FPUT, β = 1, fixed ends q₀ = q₉ = 0 (locked, DECISIONS.md) | E = Σ ½pᵢ² + Σ [½(q_{i+1}−q_i)² + ¼(q_{i+1}−q_i)⁴] |
 
 - Solver: `scipy.integrate.solve_ivp`, method `DOP853`, rtol = atol = **1e-12**. *Changed from ≈1e-10 on Nov 24:* with 400-time-unit test references, 1e-10 let S1 stray 1.05e-8 from the exact solution, over the 1e-8 check. 1e-12 gives 1.0e-10 and costs a few seconds.
 - Sampling: stored at Δt = 0.05 (implemented Nov 24). `load_split(system, split, dt=…, n_steps=…)` subsamples to a run's Δt; it is the one shared way to do this.
@@ -54,7 +54,7 @@ There is nothing to buy or download. We integrate the true equations with SciPy,
 - Per system (S1, S2): 500 training trajectories, 100 validation, 100 test initial conditions. Splits use distinct seeds and share no initial condition.
 - Test rollouts run 1,000 steps (10× the training horizon).
 - Energy ranges: S2 train/val/test on E ∈ [0.1, 1.6], plus an out-of-range test set `test_ood` on E ∈ [1.7, 1.95]. **[PROPOSED]** S1 uses the same [0.1, 1.6], because the proposal gives no S1 range.
-- S3 sizes and energy range: **[OPEN]**. `generate.py` refuses S3 until they are set.
+- S3 sizes and energy range: 500/100/100, E ∈ [0.5, 4.0] (locked, DECISIONS.md). `generate.py` still needs these set before it generates S3.
 - Reject any reference trajectory whose relative energy error exceeds 1e-8, and redraw until the split is full; the count is in `meta.json`. On the Nov 24 data, no trajectory was rejected.
 - Format: `data/{system}_{split}.npz` with `states [N, T+1, d]`, `energy [N, T+1]`, `x0 [N, d]` and `t [T+1]`, plus `data/{system}_meta.json` (system, stored Δt, tolerances, energy ranges, seeds, rejection counts). Data is generated, not committed: `python -m whydrift.physics.generate --system s1`, then audit it with `python -m whydrift.physics.checks --system s1`.
 
@@ -99,7 +99,7 @@ Rules:
 
 - Integrators must be differentiable, because training backpropagates through them.
 - **B0 oracle** = the true equations stepped with each integrator at each Δt. It separates integrator error from learning error. Build it before reading any model result.
-- **[PROPOSED]** retrain at each rollout Δt (matched-integrator rule). **[OPEN]** whether to do this.
+- Retrain at each rollout Δt (matched-integrator rule). Locked in [DECISIONS.md](DECISIONS.md).
 
 ## 7. Training
 
@@ -109,8 +109,8 @@ K-step unrolled loss, with Φ_θ = integrator ∘ model:
 L(θ) = (1/K) Σ_{k=1..K} || x̂_{t+k} − x_{t+k} ||²,   x̂_{t+k} = Φ_θ(x̂_{t+k−1}),   x̂_t = x_t + ε
 ```
 
-- K = 1 is ordinary one-step training. **[PROPOSED]** K ∈ {1, 5, 10, 20}.
-- Noise ε ~ N(0, σ²) on the starting state only, scaled per dimension. σ = 0 is the no-noise arm; the nonzero σ is **[OPEN]**.
+- K = 1 is ordinary one-step training. Core K ∈ {1, 5}; curve {2, 10, 20} (see [DECISIONS.md](DECISIONS.md) §3).
+- Noise ε ~ N(0, σ²) on the starting state only, scaled per dimension. Core σ ∈ {0, 0.01}; optional 0.03 (see [DECISIONS.md](DECISIONS.md) §3).
 - The integrator and Δt used in training match those used at rollout. One mismatch cell: train with RK4, roll out with leapfrog.
 - 10 seeds trained in **one vectorised call** (`vmap`).
 - Save checkpoints at fixed intervals, not just the best one. H5 needs all of them.
@@ -128,26 +128,29 @@ L(θ) = (1/K) Σ_{k=1..K} || x̂_{t+k} − x_{t+k} ||²,   x̂_{t+k} = Φ_θ(x̂
 | Gap-closure r | (e_M1 − e_M2) / (e_M1 − e_M3) | H2a |
 | Energy bias b, spread s | below | H5 |
 
-**[PROPOSED] energy bias b**, over N test states, with Φ* the exact one-step map:
+**Energy bias b** (locked in [DECISIONS.md](DECISIONS.md) §4: the relative form b_rel is primary, the absolute form below is computed alongside), over N test states, with Φ* the exact one-step map:
 
 ```
 b = mean_i [ E(Φ_θ(x_i)) − E(Φ*(x_i)) ]      s = std_i [ same ]
 ```
 
-Compute b across the test energy range and also per energy bin. Use Φ* as the reference, not the next data sample. **[OPEN]** confirm this definition against the revised proposal *before* writing evaluator code.
+Compute b across the test energy range and also per energy bin. Use Φ* as the reference, not the next data sample. Because Φ* conserves energy, E(Φ*(x)) = E(x).
 
 ## 9. Hypotheses and pass rules
 
-Rules are encoded in `analysis/hypotheses.py` and **frozen before the main runs**.
+**Locked on 20 Dec 2026, before any main-run result.** The full rules, the run grid and a changelog against the earlier version of this table are in [DECISIONS.md](DECISIONS.md) §5. Summary:
 
-| ID | Question | Pass rule |
+| ID | Question | Pass rule (source) |
 |---|---|---|
-| H1 | Does one-step accuracy predict long-run stability? | Spearman \|ρ\|(one-step MSE, long-run metric) < 0.5, per system (original) |
-| H2a | How much of the HNN gain comes from modelling acceleration? | r > 0.5 (original) |
-| H2b | When does energy structure start to matter? | **[PROPOSED]** no gap on S1/S2, CI-separated drift gap on S3 |
-| H3 | Do multi-step loss and noise reduce drift for every model? | better for every model, largest gain for M1 (original, extended to noise) |
-| H4 | At what Δt does integrator error take over? Does leapfrog stay bounded? | **[PROPOSED]** crossover = smallest Δt where B0 drift ≥ 10% of the best learned model's |
-| H5 | Does b predict drift better than one-step MSE? Does \|b\| selection help? | **[PROPOSED]** ρ(\|b\|, drift) > ρ(MSE, drift) with a bootstrap CI excluding 0; \|b\|-chosen checkpoints drift less, paired over seeds |
+| H1 | Does one-step accuracy predict long-run stability? | within each model class: CI upper bound of \|ρ\|(one-step MSE, VPT) < 0.5 in ≥ 2 of 3 systems (proposal) |
+| H2a | How much of the HNN gain comes from modelling acceleration? | CI of r = (e_M1 − e_M2)/(e_M1 − e_M3) above 0.5 (proposal) |
+| H2b | When does energy structure start to matter? | no M2-s vs M3-s drift gap on S1/S2; M2-s drifts more on S3, paired CI above 0 (proposal) |
+| H3 | Do multi-step loss and noise help? | K = 5 gain in VPT larger for M1 and B1 than M3; σ = 0.01 recovers ≥ ½ of the K = 5 gain (proposal) |
+| H4 | Does leapfrog stay bounded; where does integrator error take over? | leapfrog bounded at every Δt for Hamiltonian separable models and RK4 drifts at Δt ≥ 0.2 (proposal); Δt\* = smallest Δt with B0 drift ≥ 10% of the best learned model's (README, reported) |
+| H5 | Does b predict drift better than one-step MSE? Does \|b\| selection help? | CI of ρ(\|b_rel\|, drift) − ρ(MSE, drift) above 0; \|b_val\|-chosen checkpoints give longer VPT, paired over seeds (proposal) |
+
+Where VPT is capped in both arms of a comparison, final drift is used instead (pre-registered).
+Rules are encoded in `analysis/hypotheses.py` and tagged `rules-frozen` before the main runs.
 
 ## 10. Architecture
 
@@ -199,7 +202,7 @@ tests/
 
 - **Framework (decided Nov 23):** JAX + Equinox + Optax. `vmap` over seeds (parameters and Adam state together) and gradients through integrators come easily, and `jit` removes Python overhead on these tiny models. Do not mix in PyTorch. Versions are pinned in `pyproject.toml`.
 - **Setup:** `python -m venv .venv`, then `.venv\Scripts\python -m pip install -e .[dev]` (Windows) or `.venv/bin/python -m pip install -e .[dev]`. Run `pytest -q` before every pull request. Generate data with `python -m whydrift.physics.generate --system s1` (add `--small` for a quick test set).
-- Float64 for the physics and oracle. **[OPEN]** float32 vs float64 for training.
+- Float64 for the physics and oracle. Float64 for training too (locked, DECISIONS.md).
 - Every run is fully defined by one config file plus a seed list. No hidden defaults.
 - Fixed seeds everywhere. A rerun must reproduce its numbers exactly.
 - CPU only. No GPU needed.
@@ -246,16 +249,16 @@ Positioning: our new contributions are H2b, the Δt crossover and H5. H2a is a c
 
 ## 15. Open questions (resolve before or during the pilot)
 
-- [ ] Exact definition of b in the revised proposal.
-- [ ] Pass rules for H2b, H3 (with noise), H4 and H5.
-- [ ] FPUT form (α or β), coupling, boundary conditions, energy range, S3 data sizes.
-- [ ] Noise σ and the exact K grid.
-- [ ] Δt sweep: retrain at each Δt, or roll out models trained at 0.1?
-- [ ] H1's long-run metric: 1,000-step error, or valid prediction time and energy drift?
-- [ ] Are there graph models besides G3 (the name suggests G1 and G2)?
-- [ ] How the 660 core runs break down.
+- [x] Exact definition of b: relative b_rel primary, absolute alongside (DECISIONS.md, 20 Dec).
+- [x] Pass rules for H1–H5 (DECISIONS.md, 20 Dec).
+- [x] FPUT: β-FPUT, β = 1, fixed ends, E ∈ [0.5, 4.0], 500/100/100 (DECISIONS.md, 20 Dec).
+- [x] Noise σ and K grid (DECISIONS.md, 20 Dec).
+- [x] Δt sweep: retrain at each Δt (DECISIONS.md, 20 Dec).
+- [x] H1's long-run metric: VPT, final drift where VPT is capped (DECISIONS.md, 20 Dec).
+- [x] Graph models: G3 only (DECISIONS.md, 20 Dec).
+- [x] Core run grid: ≈ 67 configurations × 10 seeds (DECISIONS.md §6, 20 Dec).
 - [x] JAX or PyTorch: JAX + Equinox + Optax (Nov 23).
-- [ ] float32 or float64 for training.
+- [x] float64 for training (DECISIONS.md, 20 Dec).
 
 ---
 
