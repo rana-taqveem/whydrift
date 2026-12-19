@@ -278,7 +278,5 @@ def test_build_model_wires_statistics(s1):
 def test_build_model_errors():
     with pytest.raises(ValueError, match="dt"):
         build_model("B1")
-    with pytest.raises(NotImplementedError):
-        build_model("G3")
     with pytest.raises(ValueError, match="unknown"):
         build_model("M9")

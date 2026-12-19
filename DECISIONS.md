@@ -41,6 +41,7 @@ Reason for β over α: α-FPUT's cubic term lets high-energy trajectories escape
 | Seeds | 10 per configuration, one vectorised call |
 | Optimiser | Adam, fixed number of updates, no early stopping; lr 1e-3, batch 256 unless the pilot shows they fail (tuned in the pilot only, then fixed for all runs) |
 | Checkpoints | **20**, evenly spaced (superset of the proposal's 10) |
+| **Pilot result (20 Dec)** | **lr 1e-3, batch 256, 20,000 updates, checkpoint every 1,000**, all runs. S2 val loss flattens by ~10k updates; S3 M3-s still improves slowly to 20k (val 5.6e-6 → 2.9e-6); S3 M1 plateaus at ~1e-3 (identity step: 2.9e-2) at lr 1e-3 and 3e-4 alike, with train ≈ val, so a capacity limit, not the lr. b_val at the last checkpoint stays within ~2 decades across seeds (no outlier seed). Wall time per 10-seed run (laptop, 16 threads): B1 1.2 min, M1 4, M3 8, M3-s 4–6, K = 20 M3 ≈ 3 h (measured 534 s / 1,000 updates). Evaluation ≈ 1–2 min per run. Estimated grid ≈ 23 h training + ≈ 2.5 h evaluation (estimate). Concurrency measured on S2 M3, 3,000 updates: 1 / 3 / 5 processes and 6 single-threaded processes give 52 / 56 / 58 / 56 updates/s for the whole machine, so parallel shards gain ≤ 10% and the grid runs as one process, cheapest blocks first (K = 20 last). |
 | Precision | float64 |
 | Statistics | training-split only, saved per run |
 
@@ -84,7 +85,9 @@ Base cell: Δt = 0.1, K = 1, σ = 0, RK4 (leapfrog for separable models in H2b/H
 | σ = 0.01 at K = 1, same models | 12 |
 | K = 20 for M1, M3 × 3 systems | 6 |
 | Δt ∈ {0.05, 0.2, 0.4} × M3-s (leapfrog, RK4) × 3 systems | 18 |
-| **Core total** | **≈ 67 configurations × 10 seeds ≈ 670 runs** |
+| M3-s RK4 at Δt = 0.1 × 3 systems (H4's RK4 arm at 0.1; also the mismatch cell) | 3 |
+| G3 leapfrog at Δt ∈ {0.05, 0.2, 0.4} on S3 (H4 names G3) | 3 |
+| **Core total** | **73 configurations × 10 seeds = 730 runs** |
 
 Evaluation only, no training: B0 oracle Δt sweep, the RK4 → leapfrog cell, the S2 `test_ood` evaluation, and all of H1 and H5.
 Optional, in this order if time allows: K ∈ {2, 10}; σ = 0.03; M2-s and G3 in the Δt sweep.
@@ -112,3 +115,5 @@ README "Guardrails" and spec §7 apply unchanged.
 | S3 | form open, spec leaned α | β-FPUT, β = 1 | see §1 |
 | K, σ, checkpoints | {1, 5, 10, 20}; 0.01; ≥ 20 | union with proposal; 20 checkpoints | scope only |
 | VPT cap | not handled | pre-registered capped rule | S1 VPT already hits the cap |
+| Rule encoding (20 Dec, before main runs) | wording only | `analysis/hypotheses.py` docstring E1–E10 fixes the mechanical choices the wording leaves open (seed statistic, independent vs paired resampling, capped-rule scope, H1 class aggregation, H2b "CI-separated" = arm CIs do not overlap, H3(b) models, H4 trend statistic) | so the rules can run; none changes a threshold or a direction |
+| Run grid (20 Dec, scope only) | 67 configurations | 73: + M3-s RK4 at Δt 0.1 × 3; + G3 leapfrog Δt sweep on S3 | H4 needs an RK4 arm at Δt = 0.1 and names G3; no pass rule changed |

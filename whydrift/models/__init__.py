@@ -1,6 +1,7 @@
-"""Learned models implementing contracts.Model: B1, M1, M2, M3, M2s, M3s. G3 is not built yet."""
+"""Learned models implementing contracts.Model: B1, M1, M2, M3, M2s, M3s, G3."""
 
 from whydrift.models.b1 import ResidualMLP
+from whydrift.models.g3 import EdgePotentialGNN
 from whydrift.models.m1 import NeuralODE
 from whydrift.models.m2 import AccelerationODE
 from whydrift.models.m3 import HamiltonianNN
@@ -13,6 +14,7 @@ MODEL_CLASSES = {
     "M3": HamiltonianNN,
     "M2s": SeparableAccelerationODE,
     "M3s": SeparableHNN,
+    "G3": EdgePotentialGNN,
 }
 
 # Training statistics each model takes, as (constructor field, stats key).
@@ -24,6 +26,7 @@ _STATS_FIELDS = {
     "M3": (("input_mean", "state_mean"), ("input_scale", "state_std")),
     "M2s": (("input_mean", "q_mean"), ("input_scale", "q_std"), ("accel_scale", "accel_std")),
     "M3s": (("input_mean", "q_mean"), ("input_scale", "q_std")),
+    "G3": (("bond_mean", "bond_mean"), ("bond_scale", "bond_std")),  # scalars: one shared bond MLP
 }
 
 
@@ -33,13 +36,12 @@ def build_model(name: str, stats: dict | None = None, dt: float | None = None):
     stats: the dict from train_stats() (None leaves the network unnormalised,
     which is only for tests). dt: required for B1, ignored by the field models.
     """
-    if name == "G3":
-        raise NotImplementedError("G3 is not implemented yet")
     if name not in MODEL_CLASSES:
         raise ValueError(f"unknown model {name!r}; expected one of {tuple(MODEL_CLASSES)}")
     kwargs = {}
     if stats is not None:
-        kwargs = {field: tuple(float(v) for v in stats[key]) for field, key in _STATS_FIELDS[name]}
+        kwargs = {field: float(stats[key]) if name == "G3" else tuple(float(v) for v in stats[key])
+                  for field, key in _STATS_FIELDS[name]}
     if name == "B1":
         if dt is None:
             raise ValueError("B1 needs the dt it is trained at")
@@ -48,6 +50,6 @@ def build_model(name: str, stats: dict | None = None, dt: float | None = None):
 
 
 __all__ = [
-    "AccelerationODE", "HamiltonianNN", "MODEL_CLASSES", "NeuralODE", "ResidualMLP",
+    "AccelerationODE", "EdgePotentialGNN", "HamiltonianNN", "MODEL_CLASSES", "NeuralODE", "ResidualMLP",
     "SeparableAccelerationODE", "SeparableHNN", "build_model",
 ]

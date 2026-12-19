@@ -1,0 +1,28 @@
+system: s3
+model: B1
+width: auto
+target_params: 6288
+activation: tanh
+integrator: none
+rollout_integrator: none
+dt: 0.1
+K: 1
+noise_sigma: 0.01
+optimizer:
+  name: adam
+  lr: 0.001
+  batch_size: 256
+updates: 20000
+ckpt_every: 1000
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+precision: float64

@@ -196,3 +196,49 @@ def test_refuses_to_overwrite(s1_data, tmp_path):
     with pytest.raises(FileExistsError):
         train(cfg(), tmp_path, s1_data, verbose=False)
     train(cfg(), tmp_path, s1_data, overwrite=True, verbose=False)
+
+
+# ---- mid-run resume ----
+
+def _losses(run_dir):
+    return [(r["step"], r["seed"], r["train_loss"], r["val_loss"], r["b_val"]) for r in read_log(run_dir)]
+
+
+@pytest.mark.parametrize("model,K,noise", [("M2", 1, 0.0), ("M3", 3, 0.05)])
+def test_resume_is_bit_identical(s1_data, tmp_path, model, K, noise):
+    c = cfg(model=model, K=K, noise_sigma=noise, updates=60, ckpt_every=20)
+    full = train(c, tmp_path / "full", s1_data, verbose=False)
+    part = train(c, tmp_path / "part", s1_data, verbose=False, max_chunks=1)  # "crash" after step 20
+    assert (part / "resume.eqx").exists() and checkpoint_steps(part) == [20]
+    with pytest.raises(FileExistsError):
+        train(c, tmp_path / "part", s1_data, verbose=False)
+    train(c, tmp_path / "part", s1_data, verbose=False, resume=True, max_chunks=1)  # second crash at 40
+    done = train(c, tmp_path / "part", s1_data, verbose=False, resume=True)
+    assert not (done / "resume.eqx").exists() and not (full / "resume.eqx").exists()
+    assert checkpoint_steps(done) == [20, 40, 60]
+    for s in (20, 40, 60):
+        assert (done / f"ckpt_{s:06d}.eqx").read_bytes() == (full / f"ckpt_{s:06d}.eqx").read_bytes()
+    assert _losses(done) == _losses(full)
+
+
+def test_resume_drops_rows_and_ckpts_past_the_saved_state(s1_data, tmp_path):
+    c = cfg(updates=60, ckpt_every=20)
+    full = train(c, tmp_path / "full", s1_data, verbose=False)
+    part = train(c, tmp_path / "part", s1_data, verbose=False, max_chunks=1)
+    # simulate a crash after the log row and checkpoint for step 40 but before resume.eqx was updated
+    (part / "ckpt_000040.eqx").write_bytes(b"garbage")
+    with (part / "train_log.csv").open("a") as f:
+        f.write("40,0,1.0,1.0,1.0,1.0,9.9\n40,1,1.0,1.0")  # one full stale row, one torn row
+    done = train(c, tmp_path / "part", s1_data, verbose=False, resume=True)
+    assert _losses(done) == _losses(full)
+    assert (done / "ckpt_000040.eqx").read_bytes() == (full / "ckpt_000040.eqx").read_bytes()
+
+
+def test_resume_refuses_changed_config(s1_data, tmp_path):
+    part = train(cfg(updates=60, ckpt_every=20), tmp_path, s1_data, verbose=False, max_chunks=1)
+    import yaml
+    changed = yaml.safe_load((part / "config.yaml").read_text())
+    changed["optimizer"]["lr"] = 0.5
+    (part / "config.yaml").write_text(yaml.safe_dump(changed))
+    with pytest.raises(ValueError, match="differs"):
+        train(cfg(updates=60, ckpt_every=20), tmp_path, s1_data, verbose=False, resume=True)

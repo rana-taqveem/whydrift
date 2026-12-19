@@ -66,6 +66,8 @@ def train_stats(system, train_states, dt: float) -> dict:
     xdot = np.asarray(system.true_rhs(jnp.asarray(flat)))
     accel = np.asarray(system.true_accel(jnp.asarray(q)))
     energy = np.asarray(system.energy(jnp.asarray(flat)))
+    z = np.zeros((len(q), 1))
+    bond = np.diff(np.concatenate([z, q, z], axis=1), axis=1)  # fixed ends; pooled over bonds (G3)
     return dict(
         dt=float(dt),
         n_states=int(flat.shape[0]),
@@ -77,6 +79,8 @@ def train_stats(system, train_states, dt: float) -> dict:
         xdot_std=_std(xdot).tolist(),
         accel_std=_std(accel).tolist(),
         energy_median=float(np.median(energy)),
+        bond_mean=float(np.mean(bond)),
+        bond_std=float(_std(bond.ravel())),
     )
 
 

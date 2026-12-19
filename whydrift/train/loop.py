@@ -12,6 +12,12 @@ Writes runs/{run_id}/:
     versions.json      package versions
     train_log.csv      step, seed, train_loss, val_loss, b_val, b_val_abs, seconds
     ckpt_{step:06d}.eqx all seeds' parameters, stacked on a leading seed axis
+    resume.eqx         parameters, Adam state, RNG keys and step at the last checkpoint
+                       (removed when the run completes)
+
+resume=True continues an interrupted run from resume.eqx; because each chunk of
+ckpt_every updates is one compiled scan carried by (params, Adam state, keys),
+a resumed run is bit-for-bit identical to an uninterrupted one.
 
 val_loss is the ONE-step standardised MSE on validation windows (comparable
 across K). b_val is the relative energy bias on validation states under the
@@ -48,6 +54,7 @@ N_VAL_BIAS_STATES = 10_000
 VAL_SUBSAMPLE_SEED = 0
 MODEL_KEYS = ("width", "target_params", "activation", "precision")
 LOG_FIELDS = ("step", "seed", "train_loss", "val_loss", "b_val", "b_val_abs", "seconds")
+RESUME_FILE = "resume.eqx"
 
 
 def run_id(cfg: dict) -> str:
@@ -75,7 +82,21 @@ def _versions():
                 optax=optax.__version__, numpy=np.__version__, scipy=scipy.__version__)
 
 
-def train(cfg: dict, out_dir="runs", data_dir="data", overwrite=False, verbose=True) -> Path:
+def _atomic_serialise(path: Path, tree) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    eqx.tree_serialise_leaves(tmp, tree)
+    tmp.replace(path)
+
+
+def can_resume(run_dir) -> bool:
+    run_dir = Path(run_dir)
+    return (run_dir / RESUME_FILE).exists() and (run_dir / "train_log.csv").exists()
+
+
+def train(cfg: dict, out_dir="runs", data_dir="data", overwrite=False, verbose=True,
+          resume=False, max_chunks=None) -> Path:
+    """Train every seed of one config. resume: continue from resume.eqx if present.
+    max_chunks: stop after this many checkpoints (tests; simulates an interruption)."""
     cfg = validate(dict(cfg), complete=True)
     system = system_for(cfg["system"])
     dt, K = cfg["dt"], cfg["K"]
@@ -87,11 +108,17 @@ def train(cfg: dict, out_dir="runs", data_dir="data", overwrite=False, verbose=T
         raise ValueError("need integers 1 <= ckpt_every <= updates")
 
     out = Path(out_dir) / run_id(cfg)
-    if (out / "train_log.csv").exists() and not overwrite:
+    resuming = resume and can_resume(out)
+    if resuming:
+        saved = validate(yaml.safe_load((out / "config.yaml").read_text()), complete=True)
+        if saved != cfg:
+            raise ValueError(f"{out}: config.yaml differs from the config being resumed")
+    elif (out / "train_log.csv").exists() and not (overwrite or resume):
         raise FileExistsError(f"{out} already has a training log; pass overwrite=True to retrain")
     out.mkdir(parents=True, exist_ok=True)
-    for old in out.glob("ckpt_*.eqx"):
-        old.unlink()
+    if not resuming:
+        for old in [*out.glob("ckpt_*.eqx"), out / RESUME_FILE]:
+            old.unlink(missing_ok=True)
 
     # ---- data and statistics (train split only) ----
     train_states = load_split(cfg["system"], "train", data_dir, dt=dt)["states"]
@@ -152,28 +179,48 @@ def train(cfg: dict, out_dir="runs", data_dir="data", overwrite=False, verbose=T
 
     # ---- training ----
     log_path = out / "train_log.csv"
+    step, secs0, keys = 0, 0.0, run_keys
+    if resuming:
+        like = (p_dyn, opt_state, keys, jnp.zeros((), jnp.int64), jnp.zeros((), jnp.float64))
+        p_dyn, opt_state, keys, st, sc = eqx.tree_deserialise_leaves(out / RESUME_FILE, like)
+        step, secs0 = int(st), float(sc)
+        with log_path.open() as f:
+            kept = [r for r in csv.DictReader(f) if r.get("seconds") and int(r["step"]) <= step]
+        for ck in out.glob("ckpt_*.eqx"):
+            if int(ck.stem.split("_")[1]) > step:
+                ck.unlink()
+        if verbose:
+            print(f"[{out.name}] resuming at step {step}/{updates}", flush=True)
     with log_path.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=LOG_FIELDS)
         writer.writeheader()
-        step, t0 = 0, time.perf_counter()
-        keys = run_keys
+        if resuming:
+            writer.writerows(kept)
+        t0 = time.perf_counter() - secs0
+        chunks = 0
         while step < updates:
+            if max_chunks is not None and chunks >= max_chunks:
+                return out
+            chunks += 1
             n = min(ckpt_every, updates - step)
             p_dyn, opt_state, keys, losses = run_chunk(p_dyn, opt_state, keys, n)
             step += n
             val_loss, b_val, b_abs = (np.asarray(a) for a in validate_all(p_dyn))
             train_loss = np.asarray(jnp.mean(losses, axis=0))
             secs = time.perf_counter() - t0
-            eqx.tree_serialise_leaves(out / f"ckpt_{step:06d}.eqx", eqx.combine(p_dyn, p_static))
+            _atomic_serialise(out / f"ckpt_{step:06d}.eqx", eqx.combine(p_dyn, p_static))
             for i, seed in enumerate(seeds):
                 writer.writerow(dict(step=step, seed=seed, train_loss=float(train_loss[i]),
                                      val_loss=float(val_loss[i]), b_val=float(b_val[i]),
                                      b_val_abs=float(b_abs[i]), seconds=round(secs, 3)))
             f.flush()
+            _atomic_serialise(out / RESUME_FILE, (p_dyn, opt_state, keys, jnp.asarray(step, jnp.int64),
+                                                  jnp.asarray(secs, jnp.float64)))
             if verbose:
                 print(f"[{out.name}] step {step}/{updates}  train {np.median(train_loss):.3e}  "
                       f"val {np.median(val_loss):.3e}  |b_val| {np.median(np.abs(b_val)):.2e}  {secs:.1f}s",
                       flush=True)
+    (out / RESUME_FILE).unlink(missing_ok=True)
     return out
 
 
