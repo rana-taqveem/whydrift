@@ -1,0 +1,44 @@
+{
+  "system": "s1",
+  "system_kwargs": {},
+  "stored_dt": 0.05,
+  "rtol": 1e-12,
+  "atol": 1e-12,
+  "energy_tol": 1e-08,
+  "small": false,
+  "splits": {
+    "train": {
+      "n": 500,
+      "time": 40.0,
+      "n_samples": 801,
+      "e_range": [
+        0.1,
+        1.6
+      ],
+      "seed": 101,
+      "n_rejected": 0
+    },
+    "val": {
+      "n": 100,
+      "time": 40.0,
+      "n_samples": 801,
+      "e_range": [
+        0.1,
+        1.6
+      ],
+      "seed": 102,
+      "n_rejected": 0
+    },
+    "test": {
+      "n": 100,
+      "time": 400.0,
+      "n_samples": 8001,
+      "e_range": [
+        0.1,
+        1.6
+      ],
+      "seed": 103,
+      "n_rejected": 0
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# Array-content fingerprints, same function as notebooks/gpu_runs.ipynb step 4 (first 16 hex of SHA-256 over sorted keys + array bytes).
+# Unlike SHA256SUMS, these match regenerated data, since .npz zips store a write time.
+8CE4773AAB914899 s1_test.npz
+2EBDFA9B3113223C s1_train.npz
+ACE21CD3CAA3D5A7 s1_val.npz
+F9264304DF70EFDA s2_test.npz
+36ACC415C666BC73 s2_test_ood.npz
+16CA54D86528AB4F s2_train.npz
+B5D0247F84D58067 s2_val.npz
+06E0BA1B231FD1B6 s3_test.npz
+8FFFA3660991D120 s3_train.npz
+8B5E15840A392EAE s3_val.npz
