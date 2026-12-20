@@ -1,5 +1,4 @@
-# runs/ is generated and never committed. data/ is committed: *.npz through Git LFS (.gitattributes), checksums in data/SHA256SUMS.
-runs/
+# data/ and runs/ are committed; *.npz and *.eqx (checkpoints) go through Git LFS (.gitattributes). data/ checksums: data/SHA256SUMS.
 
 # environment
 .venv/

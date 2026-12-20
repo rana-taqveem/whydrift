@@ -1,0 +1,28 @@
+K: 1
+activation: tanh
+ckpt_every: 1000
+dt: 0.4
+integrator: rk4
+model: M3s
+noise_sigma: 0.0
+optimizer:
+  batch_size: 256
+  lr: 0.001
+  name: adam
+precision: float64
+rollout_integrator: rk4
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+system: s1
+target_params: 4482
+updates: 20000
+width: auto

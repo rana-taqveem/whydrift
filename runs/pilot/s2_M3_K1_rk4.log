@@ -1,0 +1,21 @@
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 1000/20000  train 1.573e-04  val 1.098e-06  |b_val| 6.56e-06  21.6s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 2000/20000  train 5.285e-07  val 2.299e-07  |b_val| 2.17e-06  46.6s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 3000/20000  train 1.414e-07  val 9.796e-08  |b_val| 8.29e-07  71.6s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 4000/20000  train 6.905e-08  val 5.207e-08  |b_val| 8.35e-07  98.0s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 5000/20000  train 4.549e-08  val 3.854e-08  |b_val| 1.05e-06  123.7s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 6000/20000  train 4.202e-08  val 2.682e-08  |b_val| 1.11e-06  149.3s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 7000/20000  train 3.979e-08  val 2.319e-08  |b_val| 1.25e-06  173.7s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 8000/20000  train 3.831e-08  val 2.760e-08  |b_val| 1.47e-06  198.7s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 9000/20000  train 3.710e-08  val 1.312e-08  |b_val| 1.26e-06  222.1s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 10000/20000  train 3.598e-08  val 2.950e-08  |b_val| 8.66e-07  244.5s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 11000/20000  train 3.454e-08  val 1.537e-08  |b_val| 1.05e-06  268.1s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 12000/20000  train 3.330e-08  val 1.662e-08  |b_val| 6.23e-07  291.1s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 13000/20000  train 3.210e-08  val 1.790e-08  |b_val| 1.13e-06  313.3s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 14000/20000  train 3.174e-08  val 2.576e-08  |b_val| 1.30e-06  338.1s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 15000/20000  train 3.085e-08  val 1.158e-08  |b_val| 6.46e-07  364.1s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 16000/20000  train 2.974e-08  val 2.707e-08  |b_val| 1.18e-06  387.1s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 17000/20000  train 3.009e-08  val 9.957e-09  |b_val| 7.66e-07  413.1s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 18000/20000  train 2.828e-08  val 1.671e-08  |b_val| 8.82e-07  435.0s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 19000/20000  train 2.794e-08  val 6.675e-09  |b_val| 1.02e-06  456.2s
+[s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933] step 20000/20000  train 2.773e-08  val 1.942e-08  |b_val| 1.24e-06  477.0s
+runs\pilot\s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933
