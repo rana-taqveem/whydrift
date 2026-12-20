@@ -31,7 +31,7 @@ Branch `rana/foundations`, local commits on top of Rana's `43eacf8` (not pushed 
 | T10 | G3 edge-potential GNN (S3) | ✅ `models/g3.py`, width 32, 1,153 params |
 | T9 | Run grid | ✅ `scripts/make_grid.py` (73 configs), `scripts/run_grid.py` (resumable mid-run; evaluates each run when trained) |
 | T8 | Statistics + frozen hypotheses + figures | ✅ rules in `analysis/hypotheses.py`, tagged `rules-frozen`; ⬜ figures (need matplotlib) |
-| R | Main runs, evaluation, verdicts | 🟨 grid launched 20 Dec (one process, ≈ 25–30 h est.); log `runs/grid.log` |
+| R | Main runs, evaluation, verdicts | 🟨 62/73 done on CPU; CPU run stopped 20 Dec 12:40; remaining 11 (K = 5 on S2 M3 and S3, all K = 20) to run on a GPU. See [status 20 Dec](status/2026-12-20.md) |
 | W | Final report | ⬜ step 10 |
 
 ### Trainer facts you need
