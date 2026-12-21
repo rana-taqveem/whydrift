@@ -17,5 +17,10 @@ __pycache__/
 /gpu_runs.ipynb
 /WhatsApp Image *.jpeg
 
-# report/ is kept out of the repo for now (files committed before this rule stay tracked)
-report/
+# report/: only the final report source, figures and tables are pushed; drafts live in report/archive/
+report/archive/
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out

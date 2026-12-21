@@ -1,0 +1,15 @@
+\begin{tabular}{lccc}
+\toprule
+ & S1 mass-spring & S2 pendulum & S3 $\beta$-FPUT chain\\
+\midrule
+Degrees of freedom / state dim. & 1 / 2 & 1 / 2 & 8 / 16\\
+Dynamics & linear & nonlinear & nonlinear, coupled\\
+Energy range (train, val, test) & [0.1, 1.6] & [0.1, 1.6] & [0.5, 4]\\
+Out-of-range test & -- & [1.7, 1.95] (100) & --\\
+Trajectories train / val / test & 500 / 100 / 100 & 500 / 100 / 100 & 500 / 100 / 100\\
+Length train, val / test (time units) & 40 / 400 & 40 / 400 & 40 / 400\\
+Rejected (energy error $>10^{-8}$) & 0 & 0 & 0\\
+Reference solver & \multicolumn{3}{c}{DOP853, rtol = atol = $10^{-12}$}\\
+Stored every / rollout $\Delta t$ & \multicolumn{3}{c}{0.05 / 0.05, 0.1, 0.2, 0.4}\\
+\bottomrule
+\end{tabular}

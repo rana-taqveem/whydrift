@@ -353,11 +353,18 @@ def fig_pipeline(out: Path):
 
 # ---------------------------------------------------------------- figure: anatomy of drift (S1)
 
-def fig_anatomy(cache: dict, out: Path, dt=0.1):
+COLW = 3.35  # inches, one column of the two-column course report
+
+
+def fig_anatomy(cache: dict, out: Path, dt=0.1, col=False):
     ref = cache.get("ref|s1")
     if ref is None:
         return []
-    fig, axes = plt.subplots(1, 4, figsize=(WIDTH, 1.7), gridspec_kw=dict(width_ratios=[1, 1, 1.3, 1.3]))
+    if col:
+        fig, axes = plt.subplots(2, 2, figsize=(COLW, 3.1))
+        axes = axes.ravel()
+    else:
+        fig, axes = plt.subplots(1, 4, figsize=(WIDTH, 1.7), gridspec_kw=dict(width_ratios=[1, 1, 1.3, 1.3]))
     for ax, m in zip(axes[:2], ("M1", "M3")):
         tr = cache[f"traj|{key('s1', m, None, 0.1)}"]
         ax.plot(ref[:, 0], ref[:, 1], color=F.color("B0"), lw=2.2, alpha=0.5)
@@ -392,7 +399,7 @@ def fig_anatomy(cache: dict, out: Path, dt=0.1):
              "as fast: energy and phase are different errors.", ha="center",
              color=MUTED, fontsize=6.3, wrap=True)
     fig.tight_layout()
-    return save(fig, out, "rep_fig3_anatomy")
+    return save(fig, out, "rep_fig3_anatomy" + ("_col" if col else ""))
 
 
 # ---------------------------------------------------------------- figure: H5a scatter with CIs + D1
@@ -502,8 +509,12 @@ def fig_cumulative_bias(fr, cache: dict, out: Path, dt=0.1, n_steps=TEST_STEPS):
 
 # ---------------------------------------------------------------- figure: H2a + H2b combined
 
-def fig_h2(fr, verdicts, out: Path):
-    fig, axes = plt.subplots(1, 4, figsize=(WIDTH, 2.0), gridspec_kw=dict(width_ratios=[1.15, 1.15, 1.1, 1.2]))
+def fig_h2(fr, verdicts, out: Path, col=False):
+    if col:
+        fig, axes = plt.subplots(2, 2, figsize=(COLW, 3.9))
+        axes = axes.ravel()
+    else:
+        fig, axes = plt.subplots(1, 4, figsize=(WIDTH, 2.0), gridspec_kw=dict(width_ratios=[1.15, 1.15, 1.1, 1.2]))
     # A: VPT ladder per system; B: drift ladder per system
     for ax, (fn, ylab, title) in zip(axes[:2], ((vpt_of, "VPT (time units)", "A. trajectory (VPT)"),
                                                (log_drift, "log$_{10}$ final drift", "B. energy (drift)"))):
@@ -556,6 +567,10 @@ def fig_h2(fr, verdicts, out: Path):
     ax.set_title("D. H2b, leapfrog" + (f"\nS3 gap {v['estimate']:.2f} [{v['ci'][0]:.2f}, {v['ci'][1]:.2f}]"
                                        if v and v.get("ci") else ""), fontsize=6.5)
     hs = F.model_handles(("M1", "M2", "M3", "M2s", "M3s", "G3"))
+    if col:
+        fig.legend(handles=hs, loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.0), fontsize=6)
+        fig.tight_layout(rect=(0, 0.09, 1, 1))
+        return save(fig, out, "rep_fig5_h2_col")
     fig.legend(handles=hs, loc="lower center", ncol=6, bbox_to_anchor=(0.5, -0.12), fontsize=5.8)
     _note(fig, 0.5, -0.19, "A-C: base cell (RK4, $\\Delta t$ 0.1, K 1). C: filled = VPT, open = drift; dashed = pass "
              "threshold, dotted = M2 closes the whole gap. D: Leapfrog, $\\Delta t$ 0.1; dots = seeds, marker = mean, "
@@ -685,8 +700,8 @@ def fig_h4_compact(cache: dict, verdicts, out: Path):
 
 
 def fig_h4_time(cache: dict, fr, oracle, verdicts, out: Path):
-    fig = plt.figure(figsize=(WIDTH, 3.7))
-    gs = fig.add_gridspec(3, 3, width_ratios=[1, 1, 1.05], hspace=0.6, wspace=0.42)
+    fig = plt.figure(figsize=(WIDTH, 4.3))
+    gs = fig.add_gridspec(3, 3, width_ratios=[1, 1, 1.05], hspace=0.85, wspace=0.62, top=0.93, bottom=0.15)
     for i, system in enumerate(SYSTEMS):
         axs = []
         for j, integ in enumerate(("rk4", "leapfrog")):
@@ -736,9 +751,12 @@ def fig_h4_time(cache: dict, fr, oracle, verdicts, out: Path):
 
 # ---------------------------------------------------------------- figure: OOD
 
-def fig_ood_full(cache: dict, fr, rows, data_dir: str, out: Path, dt=0.1):
-    q = data_quality_cached = None  # noqa: F841
-    fig, axes = plt.subplots(1, 4, figsize=(WIDTH, 1.9), gridspec_kw=dict(width_ratios=[1, 1, 1.1, 1.3]))
+def fig_ood_full(cache: dict, fr, rows, data_dir: str, out: Path, dt=0.1, col=False):
+    if col:
+        fig, axes = plt.subplots(2, 2, figsize=(COLW, 3.2))
+        axes = axes.ravel()
+    else:
+        fig, axes = plt.subplots(1, 4, figsize=(WIDTH, 1.9), gridspec_kw=dict(width_ratios=[1, 1, 1.1, 1.3]))
     ax = axes[0]
     for split, c in (("train", "#257de0"), ("test", "#00b894"), ("test_ood", "#f47230")):
         e = load_split("s2", split, data_dir)["energy"][:, 0]
@@ -795,7 +813,7 @@ def fig_ood_full(cache: dict, fr, rows, data_dir: str, out: Path, dt=0.1):
              "never seen in training (E $\\leq$ 1.6). Energy stays conserved; the timing of the swing does not.",
              ha="center", color=MUTED, fontsize=6.3)
     fig.tight_layout()
-    return save(fig, out, "rep_fig8_ood")
+    return save(fig, out, "rep_fig8_ood" + ("_col" if col else ""))
 
 
 # ---------------------------------------------------------------- figure: D2 Jacobian asymmetry
@@ -1037,6 +1055,19 @@ def tables(fr, oracle, verdicts, meta, out: Path) -> dict:
         lines.append(f"{m} & {learns} & {kin} & {cons} & {loc} & {lf} & {ps}\\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     (out / "t2_models.tex").write_text("\n".join(lines) + "\n")
+    # T2 compact: one column of a two-column report ("local bonds" = G3 only, said in the caption)
+    short = {"B1": "$\\Delta x$ per step", "M1": "$f_\\theta(q,p)$", "M2": "$g_\\theta(q,p)$",
+             "M2-s": "$g_\\theta(q)$", "M3": "$H_\\theta(q,p)$", "M3-s": "$V_\\theta(q)$",
+             "G3": "$V_\\theta(r)$ per bond"}
+    lines = [r"\begin{tabular}{@{}llcccr@{}}", r"\toprule",
+             r"Model & learns & $\dot q{=}p$ & cons. & LF & params\\", r"\midrule"]
+    for m, learns, kin, cons, loc, lf in T2:
+        mk = m.replace("-", "")
+        p12, p3 = np_of.get((mk, "s1")), np_of.get((mk, "s3"))
+        ps = f"{p12:,} / {p3:,}" if p12 and p3 else (f"-- / {p3:,}" if p3 else "--")
+        lines.append(f"{m} & {short[m]} & {kin} & {cons.replace(' only', '')} & {lf} & {ps}\\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (out / "t2c_models.tex").write_text("\n".join(lines) + "\n")
     md["T2"] = T2
     # T3 base-cell performance
     lines = [r"\begin{tabular}{llrcccc}", r"\toprule",
@@ -1083,10 +1114,10 @@ def tables(fr, oracle, verdicts, meta, out: Path) -> dict:
     # T3 compact: log drift and VPT per system, one row per model (main text)
     by = {(sy, m): (d, v) for sy, m, p_, mse, b, d, v in T3}
     order = ["B0", "B1", "M1", "M2", "M3", "M2s", "M3s", "G3"]
-    lines_c = [r"\begin{tabular}{l" + "rr" * 3 + "}", r"\toprule",
+    lines_c = [r"\begin{tabular}{@{}l" + "rr" * 3 + "@{}}", r"\toprule",
                r"& \multicolumn{2}{c}{S1} & \multicolumn{2}{c}{S2} & \multicolumn{2}{c}{S3}\\",
                r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}",
-               r"Model" + r" & $\log_{10}$ drift $\downarrow$ & VPT $\uparrow$" * 3 + r"\\", r"\midrule"]
+               r"Model" + r" & drift$\downarrow$ & VPT$\uparrow$" * 3 + r"\\", r"\midrule"]
     for m in order:
         cells = []
         for sy in SYSTEMS:
@@ -1103,6 +1134,34 @@ def tables(fr, oracle, verdicts, meta, out: Path) -> dict:
         if m == "B0":
             lines_c.append(r"\midrule")
     lines_c += [r"\bottomrule", r"\end{tabular}"]
+    # T3 wide: every T3 metric with the systems side by side (two-column reports, one table*)
+    full = {(sy, m): (mse, b, d, v) for sy, m, p_, mse, b, d, v in T3}
+    fmts = [lambda x: _fmt(x, True), lambda x: _fmt(x, True), lambda x: f"{x:.2f}", lambda x: f"{x:.1f}"]
+    lines_w = [r"\begin{tabular}{l" + "rrrr" * 3 + "}", r"\toprule",
+               r"& \multicolumn{4}{c}{S1 mass--spring} & \multicolumn{4}{c}{S2 pendulum} & "
+               r"\multicolumn{4}{c}{S3 $\beta$-FPUT chain}\\",
+               r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}",
+               r"Model" + r" & MSE$\downarrow$ & $|b_{\mathrm{rel}}|\downarrow$ & drift$\downarrow$ & VPT$\uparrow$" * 3
+               + r"\\",
+               r"\midrule"]
+    for m in order:
+        cells = []
+        for sy in SYSTEMS:
+            if (sy, m) not in full:
+                cells += ["--"] * 4
+                continue
+            learned = [mm for (s2, mm) in full if s2 == sy and mm != "B0"]
+            for i, f in enumerate(fmts):
+                txt = f(full[(sy, m)][i])
+                pick = min if i < 3 else max
+                best_txt = f(pick(full[(sy, mm)][i] for mm in learned))
+                cells.append(f"\\textbf{{{txt}}}" if m != "B0" and txt == best_txt else txt)
+        name = {"M2s": "M2-s (LF)", "M3s": "M3-s (LF)", "G3": "G3 (LF)", "B0": "\\textit{B0 oracle}"}.get(m, m)
+        lines_w.append(f"{name} & " + " & ".join(cells) + r"\\")
+        if m == "B0":
+            lines_w.append(r"\midrule")
+    lines_w += [r"\bottomrule", r"\end{tabular}"]
+    (out / "t3w_performance.tex").write_text(tex_minus("\n".join(lines_w)) + "\n")
     (out / "t3c_performance.tex").write_text(tex_minus("\n".join(lines_c)) + "\n")
     (out / "t3_performance.tex").write_text(tex_minus("\n".join(lines)) + "\n")
     md["T3"] = T3
@@ -1117,12 +1176,20 @@ def tables(fr, oracle, verdicts, meta, out: Path) -> dict:
             ov = "PASS" if all(x == "PASS" for x in sv if x != "INCONCLUSIVE") and "PASS" in sv else \
                 ("FAIL" if "FAIL" in sv else "INCONCLUSIVE")
             T4[i] = row[:4] + (ov,)
-    lines = [r"\begin{tabular}{p{0.6cm}p{4.3cm}p{3.6cm}ccc>{\bfseries}c}", r"\toprule",
+    lines = [r"\begin{tabular}{p{0.7cm}p{5.6cm}p{5.6cm}ccc>{\bfseries}c}", r"\toprule",
              r"& Pass rule (frozen) & Observed & S1 & S2 & S3 & Verdict\\", r"\midrule"]
     for h, rule, obs, sv, ov in T4:
         lines.append(f"{h} & {rule} & {obs} & " + " & ".join({"PASS": "pass", "FAIL": "fail", "INCONCLUSIVE": "inc."}.get(x, x) for x in sv) + f" & {ov}\\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     (out / "t4_hypotheses.tex").write_text(tex_minus("\n".join(lines)) + "\n")
+    # T4 compact: one column (rule and verdicts; the observed values are in the text and in t4)
+    lines = [r"\begin{tabular}{@{}p{0.55cm}p{3.55cm}ccc>{\bfseries}c@{}}", r"\toprule",
+             r"& Pass rule (frozen) & S1 & S2 & S3 & All\\", r"\midrule"]
+    for h, rule, obs, sv, ov in T4:
+        lines.append(f"{h} & {rule} & " + " & ".join({"PASS": "pass", "FAIL": "fail", "INCONCLUSIVE": "inc."}.get(x, x)
+                                                    for x in sv) + f" & {ov}\\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (out / "t4c_hypotheses.tex").write_text(tex_minus("\n".join(lines)) + "\n")
     md["T4"] = T4
     return md
 
@@ -1299,13 +1366,16 @@ def make_all(runs="runs", data_dir="data", out="report/figures", tables_out="rep
     paths += fig_systems(data_dir, out)
     paths += fig_pipeline(out)
     paths += fig_anatomy(cv, out)
+    paths += fig_anatomy(cv, out, col=True)
     paths += fig_h5a(fr, out)
     paths += fig_cumulative_bias(fr, cv, out)
     paths += fig_h2(fr, vs, out)
+    paths += fig_h2(fr, vs, out, col=True)
     paths += fig_h1_h5b(fr, mr, vs, out)
     paths += fig_h4_time(cv, fr, oracle, vs, out)
     paths += fig_h4_compact(cv, vs, out)
     paths += fig_ood_full(cv, fr, rows, data_dir, out)
+    paths += fig_ood_full(cv, fr, rows, data_dir, out, col=True)
     paths += fig_jacobian(cv, out, fr)
     paths += fig_training(runs, fr, out)
     paths += fig_checkpoints(mr, out)
