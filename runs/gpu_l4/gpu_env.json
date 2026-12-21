@@ -1,0 +1,41 @@
+{
+  "mode": "full",
+  "commit": "26c5e32f152e41d7c5cc4a122e85c53011b36590",
+  "gpu": "NVIDIA L4, 23034 MiB",
+  "device": {
+    "device_kind": "NVIDIA L4",
+    "platform": "gpu",
+    "jax": "0.12.1"
+  },
+  "configs": [
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72
+  ],
+  "data_source": {
+    "s1": "Drive",
+    "s2": "Drive",
+    "s3": "Drive"
+  },
+  "data_array_sha256": {
+    "s1_test.npz": "5A6578B650A1AB00",
+    "s1_train.npz": "0F427ED18D0F7C7B",
+    "s1_val.npz": "E968563237B463A7",
+    "s2_test.npz": "C60C390B92A79B4E",
+    "s2_test_ood.npz": "823A2448FD4B07AE",
+    "s2_train.npz": "E55B7E46E4DDCAC5",
+    "s2_val.npz": "BF129148331300C1",
+    "s3_test.npz": "B0247B6D503DAA06",
+    "s3_train.npz": "67F1CF7BC6E06A56",
+    "s3_val.npz": "F2D71CF0DC2727A6"
+  },
+  "started": "2026-12-20 10:26:26 UTC"
+}

@@ -1,0 +1,11 @@
+DONE     s1_M1_K20_n0_rk4-rk4_dt0.1_c4fd926f  20 checkpoints x 10 seeds, 0.30 h  [NVIDIA L4] Drive OK
+DONE     s1_M3_K20_n0_rk4-rk4_dt0.1_81fa84c5  20 checkpoints x 10 seeds, 0.46 h  [NVIDIA L4] Drive OK
+DONE     s2_M1_K20_n0_rk4-rk4_dt0.1_79575395  20 checkpoints x 10 seeds, 0.30 h  [NVIDIA L4] Drive OK
+DONE     s2_M3_K20_n0_rk4-rk4_dt0.1_0a4aff06  20 checkpoints x 10 seeds, 0.46 h  [NVIDIA L4] Drive OK
+DONE     s2_M3_K5_n0_rk4-rk4_dt0.1_d068c22a  20 checkpoints x 10 seeds, 0.11 h  [NVIDIA L4] Drive OK
+DONE     s3_B1_K5_n0_none-none_dt0.1_ea42df84  20 checkpoints x 10 seeds, 0.02 h  [NVIDIA L4] Drive OK
+DONE     s3_M1_K20_n0_rk4-rk4_dt0.1_0eaffd27  20 checkpoints x 10 seeds, 0.30 h  [NVIDIA L4] Drive OK
+DONE     s3_M1_K5_n0_rk4-rk4_dt0.1_7e7b8418  20 checkpoints x 10 seeds, 0.07 h  [NVIDIA L4] Drive OK
+DONE     s3_M2_K5_n0_rk4-rk4_dt0.1_8e397afb  20 checkpoints x 10 seeds, 0.12 h  [NVIDIA L4] Drive OK
+DONE     s3_M3_K20_n0_rk4-rk4_dt0.1_fcc733c0  20 checkpoints x 10 seeds, 0.82 h  [NVIDIA L4] Drive OK
+DONE     s3_M3_K5_n0_rk4-rk4_dt0.1_e53e69a0  20 checkpoints x 10 seeds, 0.20 h  [NVIDIA L4] Drive OK

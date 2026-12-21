@@ -5,3 +5,17 @@
 __pycache__/
 *.egg-info/
 .pytest_cache/
+
+# OS clutter
+.DS_Store
+
+# local copies of Colab/Drive downloads (their contents are already in data/ and runs/)
+/*.zip
+/runs_gpu/
+/runs_gpu_done/
+/runs_gpu_smoke/
+/gpu_runs.ipynb
+/WhatsApp Image *.jpeg
+
+# report/ is kept out of the repo for now (files committed before this rule stay tracked)
+report/
