@@ -1,4 +1,4 @@
-# Final progress report
+# Final report
 
 [Read the PDF](report_final.pdf) or edit [the LaTeX source](report_final.tex) and [Appendix D](appendix_extensions.tex).
 

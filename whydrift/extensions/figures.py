@@ -19,11 +19,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.stats import spearmanr
 
+from whydrift.analysis.figures import MARKER, color  # same encoding as every other figure in the report
 from whydrift.extensions.analyse import _f, _read, load, baseline_dirs
 
-COLORS = {"B1": "#4C72B0", "M1": "#55A868", "M2": "#DD8452", "M3": "#C44E52",
-          "M2s": "#8172B3", "M3s": "#937860", "G3": "#DA8BC3"}
+MODELS = ("B1", "M1", "M2", "M3", "M2s", "M3s", "G3")
 SYSTEMS = {"s1": "S1 mass-spring", "s2": "S2 pendulum", "s3": "S3 FPUT chain"}
+
+
+def _name(model):
+    """Model name as the report writes it: M2s -> M2-s."""
+    return model.replace("s", "-s")
 
 
 def _final(rows):
@@ -44,14 +49,14 @@ def fig_predictors(rows, out):
             for m in sorted({r["model"] for r in fin}):
                 rr = [r for r in fin if r["model"] == m]
                 x = [abs(_f(r["tau_bias"])) if key == "tau" else _f(r[key]) for r in rr]
-                ax.scatter(x, [_f(r["err_t1000"]) for r in rr], s=10, color=COLORS.get(m), label=m, alpha=0.8)
+                ax.scatter(x, [_f(r["err_t1000"]) for r in rr], s=12, color=color(m), marker=MARKER[m], alpha=0.8, lw=0)
             ax.set_xscale("log"); ax.set_yscale("log")
             ax.set_xlabel(label); ax.set_ylabel("state error at step 1,000")
             if i == 0:
                 ax.set_title(SYSTEMS[s])
     from matplotlib.lines import Line2D
-    models = sorted({r["model"] for r in rows}, key=list(COLORS).index)
-    handles = [Line2D([], [], ls="", marker="o", ms=4, color=COLORS[m], label=m) for m in models]
+    models = sorted({r["model"] for r in rows}, key=MODELS.index)
+    handles = [Line2D([], [], ls="", marker=MARKER[m], ms=4, color=color(m), label=_name(m)) for m in models]
     fig.legend(handles=handles, loc="lower center", ncol=len(models), fontsize=8, frameon=False)
     fig.tight_layout(rect=(0, 0.05, 1, 1)); fig.savefig(out / "fig_x2_predictors.pdf"); fig.savefig(out / "fig_x2_predictors.png", dpi=150)
     plt.close(fig)
@@ -70,17 +75,18 @@ def fig_forecast(rows, out):
     fig, axes = plt.subplots(1, len(panels), figsize=(3.3 * len(panels), 3.3), squeeze=False)
     for j, (s, rr, key, title) in enumerate(panels):
         ax = axes[0, j]
-        for m in [m for m in COLORS if any(r["model"] == m for r in rr)]:
+        for m in [m for m in MODELS if any(r["model"] == m for r in rr)]:
             sel = [r for r in rr if r["model"] == m]
-            ax.scatter([_f(r[key]) for r in sel], [_f(r["phase_err"]) for r in sel], s=10, color=COLORS[m], label=m)
+            ax.scatter([_f(r[key]) for r in sel], [_f(r["phase_err"]) for r in sel], s=14, color=color(m),
+                       marker=MARKER[m], lw=0, label=_name(m))
         lim = [1e-4, 4]
         ax.plot(lim, lim, "k:", lw=1, label="measured = forecast")
         ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(lim); ax.set_ylim(lim)
         ax.set_xlabel("one-step forecast (rad)"); ax.set_ylabel("phase error at step 1,000 (rad)" if j == 0 else "")
         rho = spearmanr([float(r[key]) for r in rr], [float(r["phase_err"]) for r in rr]).statistic
-        ax.set_title(title + f"  (ρ = {rho:.3f})", fontsize=10)
-    axes[0, 0].legend(fontsize=7, loc="lower right")
-    fig.tight_layout(); fig.savefig(out / "fig_x2_forecast.pdf"); fig.savefig(out / "fig_x2_forecast.png", dpi=150)
+        ax.set_title(f"{title}\nρ = {rho:.3f}", fontsize=10)
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="lower center", ncol=7, fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.06, 1, 1)); fig.savefig(out / "fig_x2_forecast.pdf"); fig.savefig(out / "fig_x2_forecast.png", dpi=150)
     plt.close(fig)
 
 
@@ -97,15 +103,15 @@ def fig_projection(runs_dir, out):
     fig, axes = plt.subplots(1, len(systems), figsize=(3.4 * len(systems), 3.0), squeeze=False)
     for j, s in enumerate(systems):
         ax = axes[0, j]
-        models = [m for m in COLORS if m in data[s]]
+        models = [m for m in MODELS if m in data[s]]
         x = np.arange(len(models))
         a = [np.median(data[s][m]["plain_err_t1000"]) for m in models]
         b = [np.median(data[s][m]["proj_err_t1000"]) for m in models]
         ax.bar(x - 0.2, a, 0.4, label="plain", color="#999999")
         ax.bar(x + 0.2, b, 0.4, label="energy-projected", color="#4C72B0")
-        ax.set_xticks(x, models); ax.set_yscale("log"); ax.set_ylabel("state error at step 1,000")
+        ax.set_xticks(x, [_name(m) for m in models], fontsize=8); ax.set_yscale("log"); ax.set_ylabel("state error at step 1,000")
         ax.set_title(SYSTEMS[s])
-    axes[0, 0].legend(fontsize=7)
+    axes[0, -1].legend(fontsize=7, loc="upper right")
     fig.tight_layout(); fig.savefig(out / "fig_x1_projection.pdf"); fig.savefig(out / "fig_x1_projection.png", dpi=150)
     plt.close(fig)
 
