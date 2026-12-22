@@ -33,10 +33,6 @@ With slowly varying $b$, $E_k-E_0\approx kbE_0$. Linearising the frequency and s
 
 We also computed the absolute mean log-volume change $|\operatorname{mean}\log|\det D\Phi_\theta||$ over 1,000 sampled states. Its drift correlations were 0.90, 0.86 and 0.84 on S1--S3. Volume preservation alone cannot certify conservation of physical energy.
 
-\begin{figure}[H]\centering
-\includegraphics[width=.9\linewidth]{fig_x1_projection.pdf}
-\caption{\textbf{Oracle-assisted projection.} After each step we apply three Newton updates $x\gets x-(E(x)-E_0)\nabla E(x)/\|\nabla E(x)\|^2$ using true physical energy \citep{hairer2006}. Each bar shows median final standardised state error across seeds. Projection can itself change timing.}
-\end{figure}
 \begin{table}[H]\centering\small
 \caption{\textbf{Error reduction after projection.} Ratio of plain to projected median error. Each bootstrap draw preserves the seed pairing. All ten seeds improved for each listed S2 model.}
 \begin{tabular}{llrrrr}\toprule System & Model & Plain & Projected & Ratio & 95\% CI\\\midrule
@@ -48,10 +44,6 @@ We also computed the absolute mean log-volume change $|\operatorname{mean}\log|\
 \subsection{Training interventions and unsuccessful settings}
 For a per-state error component $u$ (fractional timing or relative energy change), the naive penalty adds $\lambda\bar u^2$ to the training loss. Its expectation includes a batch-variance term. For independent halves $A,B$ of a sampled batch, $\bar u_A\bar u_B$ instead estimates the squared population mean without that term. The product may be negative on an individual batch. We trained separate models and retained the same seed IDs, batch size, data and update budget.
 
-\begin{figure}[H]\centering
-\includegraphics[width=.52\linewidth]{fig_x3_penalty.pdf}
-\caption{\textbf{Timing penalty on S1 M3-s.} Points represent individual seeds. The dashed line uses the global timing estimate $n\dt|\tau|$. Figure~\ref{fig:forecast} uses energy-binned estimates.}
-\end{figure}
 \begin{table}[H]\centering\small
 \caption{\textbf{Split-batch timing penalty at $\lambda=0.03$.} Ratios compare means over ten corresponding seeds. Phase and state error improved in nine seeds. Uncertainty for MSE and energy drift includes a ratio of one.}
 \begin{tabular}{lrrrr}\toprule

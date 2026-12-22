@@ -43,7 +43,7 @@
 \graphicspath{{figures/}{../results/extensions/}}
 
 \title{\vspace{-0.6cm}\textbf{Why Do Learned Simulators Drift?}\\[2pt]
-{\large AI651 Deep Learning for Time, Space and Graphs: final-project progress report}\vspace{-0.1cm}}
+{\large AI651 Deep Learning for Time, Space and Graphs: final project report}\vspace{-0.1cm}}
 \author{Rana Taqveem Ul Hassan (25280030)\hspace{0.7em}Saad Ali (25280011)\hspace{0.7em}Muhammad Sami Ul Basit (25280025)\\
 {\normalsize Lahore University of Management Sciences (LUMS), Fall 2026}}
 \date{\vspace{-0.6cm}}
@@ -145,7 +145,7 @@ For H5a we average over 10,000 sampled test transitions, and compare the bias wi
 \label{tab:hyp}
 \input{tables/t4c_hypotheses.tex}
 \end{table}
-Two of our seven tests passed (Table~\ref{tab:hyp}). The energy bias predicts drift (H5a), and on the chain a learned potential beats a learned force (H2b). In Table~\ref{tab:perf}, the graph model G3 has the lowest drift and the longest VPT of the learned models on the chain, with only \paramsGthreeThree{} parameters, while the black boxes B1 and M1 lose the trajectory after \vptBoneThree{} time units. A small one-step error did not guarantee a small drift. On the mass--spring and the pendulum, M2 has the lowest one-step MSE but M3-s the lowest drift (Appendix Table~\ref{tab:perffull}).
+Two of our seven tests passed (Table~\ref{tab:hyp}). The energy bias predicts drift (H5a), and on the chain a learned potential beats a learned force (H2b). In Table~\ref{tab:perf}, the graph model G3 has the lowest drift and the longest VPT of the learned models on the chain, with only \paramsGthreeThree{} parameters, while the black boxes B1 and M1 lose the trajectory after \vptBoneThree{} time units. Outside the table, M3-s with RK4 lasted longer still (Section~\ref{sec:hfour}). A small one-step error did not guarantee a small drift. On the mass--spring and the pendulum, M2 has the lowest one-step MSE but M3-s the lowest drift (Appendix Table~\ref{tab:perffull}).
 
 \subsection{H5: the bias predicts drift (H5a \verdict{pass}) but does not select checkpoints (H5b \verdict{fail})}
 Our main prediction was that the energy bias $b$, measured from a single step, would tell us more about long-run drift than one-step error does. It held on all three systems, so H5a passes (Fig.~\ref{fig:h5}). On the mass--spring, ranking the trained models by bias almost reproduces their ranking by drift ($\rho=\rhoBOne$), while ranking them by one-step error does much worse (\rhoMOne). The pendulum looks similar. On the chain the bias wins only narrowly, \rhoBThree{} against \rhoMThree, with an interval of \dRhoCIThree{} for the gap. Bias and drift might both simply improve as a model trains, so we also compared models at the same checkpoint. On the mass--spring and the pendulum the bias was the better predictor at all 20 checkpoints. On the chain it was better only from the seventh checkpoint on.
@@ -157,7 +157,7 @@ Our main prediction was that the energy bias $b$, measured from a single step, w
 \label{fig:h2}
 \end{figure}
 
-If the bias simply builds up, a model that gains a little energy at each step should end the rollout with about $1{,}000\,\brel$ too much. We checked this on the base-cell and separable runs (exploratory, Appendix Fig.~\ref{fig:d1}). On the pendulum the energy moved in the direction of $\brel$ in \dOneSignTwo\% of these runs, and the median change was \dOneRatioTwo{} of $1{,}000\,\brel$, close to adding up step by step. On the mass--spring and the chain the direction was right in \dOneSignOne\%, but the median change was only about \dOneRatioOne{} of $1{,}000\,\brel$, so more than half of the bias cancels or changes along the way.
+If the bias simply builds up, a model that gains a little energy at each step should end the rollout with about $1{,}000\,\brel$ too much. We checked this on the base-cell and separable runs (exploratory, Appendix Fig.~\ref{fig:d1}). On the mass--spring and the pendulum this held for the black boxes and M2, where the median change was 0.99 to 1.14 of $1{,}000\,\brel$, close to adding up step by step. On the chain the same models drifted 1.5 to 2.5 times as far as that. For M3, M2-s and M3-s the median change was only 0.02 to 0.42 of $1{,}000\,\brel$, so most of the bias cancels or changes along the way.
 
 We also expected the bias to tell us which checkpoint of a run to keep. It did not, so H5b fails (Appendix Fig.~\ref{fig:h1h5b}B). On the mass--spring and the pendulum, choosing the lowest $|b_{val}|$ instead of the lowest validation loss made no clear difference to $-\log_{10}$ drift (\hfivebOne{} \hfivebCIOne{} and \hfivebTwo{} \hfivebCITwo). On the chain it made things worse, and VPT fell by 2.7 time units (95\% CI of the paired difference \hfivebCIThree). This contradicts our prediction that the ranking advantage would extend to checkpoints within a run. One likely reason is that $b$ averages signed errors, so it can be near zero simply because gains and losses cancel.
 
@@ -170,7 +170,7 @@ We also expected the bias to tell us which checkpoint of a run to keep. It did n
 \subsection{H1 and H3: accuracy and the training objective}
 \textbf{H1 (\verdict{fail}).} Within one class of model, we expected one-step error to say little about stability. On both oscillators, lower one-step error was strongly associated with greater stability in every class we could test ($|\rho|\geq0.69$; Appendix Fig.~\ref{fig:h1h5b}A). Only M3 on the chain met our rule for a weak link. For B1 on the chain the estimate was weak too ($-0.10$), but its interval $[-0.58,0.31]$ is too wide to tell. One-step error does worse when different kinds of model are compared, which is where H5a found the bias more useful.
 
-\textbf{H3 (\verdict{fail}).} We predicted that training over five steps would help the black boxes (B1, M1) more than the Hamiltonian network (M3). Because VPT saturated on S1 and S2, the frozen rule measured improvement using $-\log_{10}$ final drift on those systems and VPT on S3. All six confidence intervals for differences in improvement included zero (Appendix Fig.~\ref{fig:h3}). We also predicted that input noise would recover at least half of the five-step gain. In nine of the twelve cases there was no clear gain to recover, and in the other three the noise fell short. Contrary to H3, noise worsened performance for all four models on S1 and S2, cutting VPT to \vptNoiseOne{} and \vptNoiseTwo{} time units and raising drift by \driftNoiseUpOne{} and \driftNoiseUpTwo{} decades. Training with $K=20$, which our rules did not cover, did help M1: VPT rose from \vptMoneTwo{} to \vptKtwentyMoneTwo{} on S2 and from \vptMoneThree{} to \vptKtwentyMoneThree{} on S3.
+\textbf{H3 (\verdict{fail}).} We predicted that training over five steps would help the black boxes (B1, M1) more than the Hamiltonian network (M3). Because VPT saturated on S1 and S2, the frozen rule measured improvement using $-\log_{10}$ final drift on those systems and VPT on S3. All six confidence intervals for differences in improvement included zero (Appendix Fig.~\ref{fig:h3}). We also predicted that input noise would recover at least half of the five-step gain. In nine of the twelve cases there was no clear gain to recover, and in the other three the noise fell short. Contrary to H3, noise worsened performance for all four models on S1 and S2, cutting VPT to \vptNoiseOne{} and \vptNoiseTwo{} time units and raising drift by \driftNoiseUpOne{} and \driftNoiseUpTwo{} decades. Training with $K=20$, which our rules did not cover, did help M1 on S3: VPT rose from \vptMoneThree{} to \vptKtwentyMoneThree. On S2 it rose from \vptMoneTwo{} to \vptKtwentyMoneTwo, but the interval for that gain includes zero.
 
 \begin{figure}[t]
 \centering
@@ -218,19 +218,19 @@ We ran these tests after the main results, and the frozen rules do not cover the
 \end{equation}
 The first term adds up the timing error of every step. The second is the shift in frequency as the relative energy error grows like $kb$ by step $k$. It vanishes on the mass--spring, which has the same frequency at every energy. The forecast ranked the measured phase error almost perfectly, with $\rho=0.981$ on S1 and $0.984$ on S2 and median absolute percentage errors of 6.3\% and 8.6\%. The pendulum needs both terms, because timing alone gave $\rho=0.291$ (Fig.~\ref{fig:forecast}). The forecast is a diagnostic only, since it uses true reference steps and the known frequency.
 
-\paragraph{Does correcting energy help?} We projected each prediction back onto the initial energy surface. On the pendulum, this improved trajectory accuracy. The median final state error fell by a factor of 9.6 for B1 and 19.8 for M1, and it fell in every seed. Phase error also fell substantially, consistent with the dependence of the pendulum's period on energy. The mass--spring has the same period at every energy, and there the phase errors stayed about where they were (M1: 0.033 rad before, 0.036 after). We also tested whether targeted training penalties could reduce these errors. Penalising the timing error cut the mean phase error of M3-s on the mass--spring by 41.6\% in our best setting. Its mean one-step MSE went up, although the interval for that ratio includes 1. Penalising the energy bias of M1 on the pendulum made its drift worse in every setting we tried, and we do not yet know why (Appendix~\ref{app:extensions}).
+\paragraph{Does correcting energy help?} We projected each prediction back onto the initial energy surface. On the pendulum, this improved trajectory accuracy. The median final state error fell by a factor of 9.6 for B1 and 19.8 for M1, and it fell in every seed. Phase error also fell substantially, consistent with the dependence of the pendulum's period on energy. The mass--spring has the same period at every energy, and there the phase errors stayed about where they were (M1: 0.033 rad before, 0.036 after). We also tested whether targeted training penalties could reduce these errors. Penalising the timing error cut the mean phase error of M3-s on the mass--spring by 41.6\% in our best setting. Its mean one-step MSE went up, although the interval for that ratio includes 1. Penalising the energy bias of M1 on the pendulum made its mean drift worse in every setting we tried, although only the strongest penalty did so clearly, and we do not yet know why (Appendix~\ref{app:extensions}).
 
 \section{Discussion}
 \label{sec:discussion}
-\paragraph{Why do simulators drift?} Our results point to bias. When a model pushes the energy the same way at every step, the changes add up, and the average change per step tells us more about the final drift than the size of the one-step error does. The pendulum follows this picture closely. On the mass--spring and the chain more than half of the expected drift cancels, so the bias ranks the models but overstates how far they go. Energy explains part of the timing error too, but only where the period depends on energy. On the chain, energy can also move between modes without changing the total, which neither the bias nor the drift would show.
+\paragraph{Why do simulators drift?} Our results point to bias. When a model pushes the energy the same way at every step, the changes add up, and the average change per step tells us more about the final drift than the size of the one-step error does. The black boxes and M2 follow this picture closely on the oscillators, but drift further than it predicts on the chain. In M3, M2-s and M3-s most of the expected drift cancels, so the bias ranks the models but does not tell us how far they go. Energy explains part of the timing error too, but only where the period depends on energy. On the chain, energy can also move between modes without changing the total, which neither the bias nor the drift would show.
 
-\paragraph{Completed work.} Since the mid-report, which had two systems and a NumPy prototype \citep{harris2020numpy} of one learned model, we have frozen the rules, audited the data for all three systems, built the JAX trainer and evaluator, trained and scored all \nModels{} core models, and added the learning-rate, timing and projection experiments. The code has 350 passing tests for the physics, integrators, learning pipeline and analysis.
+\paragraph{Completed work.} Since the mid-report, which had data for two systems and a NumPy prototype \citep{harris2020numpy} of one learned model, we have frozen the rules, audited the data for all three systems, built the JAX trainer and evaluator, trained and scored all \nModels{} core models, and added the learning-rate, timing and projection experiments. The code has 350 passing tests for the physics, integrators, learning pipeline and analysis.
 
 \paragraph{Learning-rate sensitivity.} On S1 and S2, B1 drifted five to six times more in our main grid than the prototype had in the mid-report. The main difference was the learning rate, which the prototype decayed and the grid kept constant, so we retrained B1, M1, M2 and M3 with cosine decay from $10^{-3}$ to $10^{-5}$ (Table~\ref{tab:lr}). Drift on S1 and S2 fell by \lrDriftGainMin--\lrDriftGainMax{} decades, and our conclusions there stayed the same. On the chain they did not. M2 now closed \lrHtwoaSThreeDriftCos{} of the drift gap instead of \lrHtwoaSThreeDriftConst, enough to pass H2a there. Among these four models MSE became the better predictor of drift, as the H5a difference went from \lrHfiveaSThreeConst{} to \lrHfiveaSThreeCos. One reason may be that B1 and M1 leave the true trajectory after \lrBlackBoxVptSThree{} time units and then visit states where we never measured the bias.
 
-\paragraph{Practical implications.} We have three suggestions for someone training such a model. Check energy and phase separately, because a model can get one right and the other wrong. If you know which parts interact, as on our chain, learn one shared potential. G3 did best of the base models there with under a fifth of the parameters. Compare integrators at the step size you plan to use, because neither integrator was always better. At $\dt=0.2$, M3-s drifted less with RK4 on S1 and S2 but less with leapfrog on S3. Training with the rollout integrator was no guarantee either (Section~\ref{sec:hfour}).
+\paragraph{Practical implications.} We have three suggestions for someone training such a model. Check energy and phase separately, because a model can get one right and the other wrong. If you know which parts interact, as on our chain, learn one shared potential. G3 had the lowest drift of the base models there, with under a fifth of the parameters. Compare integrators at the step size you plan to use, because neither integrator was always better. At $\dt=0.2$, M3-s drifted less with RK4 on S1 and S2 but less with leapfrog on S3. Training with the rollout integrator was no guarantee either (Section~\ref{sec:hfour}).
 
-\paragraph{Challenges.} Training time was our first computational challenge. In the pilot, 1,000 updates of M3 with $K=20$ took about 9 minutes on our laptop, which meant about three hours for a full configuration. We moved the 11 slowest configurations to a Colab L4 GPU, where those M3 runs took 28 to 49 minutes each (Appendix~\ref{app:prov}). The evaluation metrics posed a second challenge. Most mass--spring configurations followed the true trajectory to the time limit, so VPT could not separate them, and medians hid the runaways on the chain. One problem is still open: M1 on the chain never got much below a validation loss of $10^{-3}$ under either learning rate. A width sweep could help distinguish limited model capacity from optimisation difficulties.
+\paragraph{Challenges.} Training time was our first computational challenge. In the pilot, 1,000 updates of M3 with $K=20$ took about 9 minutes on our laptop, which meant about three hours for a full configuration. We moved the 11 remaining configurations to a Colab L4 GPU, where those M3 runs took 28 to 49 minutes each (Appendix~\ref{app:prov}). The evaluation metrics posed a second challenge. Most mass--spring configurations followed the true trajectory to the time limit, so VPT could not separate them, and medians hid the runaways on the chain. One problem is still open: at $K=1$, M1 on the chain never got much below a validation loss of $10^{-3}$ under either learning rate. With $K=20$ the median fell to $4.5\times10^{-4}$, so the cause looks more like optimisation than limited model capacity.
 
 \paragraph{Limitations.} We studied small networks on three systems that conserve energy, and only one of those has coupled parts. Our intervals show the spread over ten training seeds, not over other datasets or configurations. We did not adjust for the number of exploratory comparisons. The phase forecast assumes errors that change slowly along a rollout, and the energy correction and the penalties need the true physics. We tested the timing penalty on one model and one system only.
 
@@ -311,31 +311,13 @@ The repository holds the data and checkpoints (Git LFS), checksums, configuratio
 \clearpage
 \section{Data, provenance and full curves}
 
-\paragraph{Provenance.}\label{app:prov} 62 configurations were trained on a laptop CPU and 11 (the slowest: S2 M3 $K{=}5$, S3 B1/M1/M2/M3 $K{=}5$, M1/M3 $K{=}20$ on all systems) on a Colab NVIDIA L4 in float64; all were scored on CPU against the same committed data. Training is reproducible on one machine but not bit for bit across CPU and GPU: on an overlapping run they agree to $10^{-14}$ after 1{,}000 updates and diverge numerically by about 10{,}000 updates. The B0 sweep and a re-scored CPU run match across machines to $5\times10^{-11}$ and $2\times10^{-15}$. Pass rules are unchanged since the tag \texttt{rules-frozen}.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.8\linewidth]{rep_figA3_data.pdf}
-\caption{\textbf{Reference data.} Left: largest relative energy error per stored trajectory (dashed: rejection limit $10^{-8}$). Centre: S1 against its exact solution over 400 time units. Right: initial-energy coverage, train (solid) and test (dashed).}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.8\linewidth]{fig1_drift_vs_time.pdf}
-\caption{\textbf{Base cell: drift over time} per model and system (line: median over 10 seeds of the median over 100 test ICs; band: seed range).}
-\end{figure}
+\paragraph{Provenance.}\label{app:prov} 62 configurations were trained on a laptop CPU and 11 (the remaining ones: S2 M3 $K{=}5$, S3 B1/M1/M2/M3 $K{=}5$, M1/M3 $K{=}20$ on all systems) on a Colab NVIDIA L4 in float64; all were scored on CPU against the same committed data. Training is reproducible on one machine but not bit for bit across CPU and GPU: on an overlapping run they agree to $10^{-14}$ after 1{,}000 updates and diverge numerically by about 10{,}000 updates. The B0 sweep and a re-scored CPU run match across machines to $5\times10^{-11}$ and $2\times10^{-15}$. Pass rules are unchanged since the tag \texttt{rules-frozen}.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\linewidth]{rep_fig7_h4_time.pdf}
 \caption{\textbf{H4, full curves.} Left, centre: relative energy drift of M3-s (median over 100 ICs; line = median over seeds, band = seed range) over 1{,}000 steps at each $\dt$, so the curves end at $t=50$--$400$; dotted: B0 oracle at the same $\dt$. Right: drift at the common time $t=50$ against $\dt$ for M3-s, G3 and B0 (filled = RK4, open = leapfrog).}
 \label{fig:h4full}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.8\linewidth]{fig5_h4_dt_sweep.pdf}
-\caption{\textbf{H4, final drift} (step 1{,}000) against $\dt$ for M3-s, G3 and the B0 oracle.}
 \end{figure}
 
 \clearpage
@@ -345,14 +327,14 @@ The repository holds the data and checkpoints (Git LFS), checksums, configuratio
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\linewidth]{rep_fig6_h1_h5b.pdf}
-\caption{\textbf{H1 and H5b.} (A) H1: within-class Spearman $\rho$ between one-step MSE and VPT (final drift where VPT is capped), 95\% CI; a class passes if the CI of $|\rho|$ lies inside the shaded band $|\rho|<0.5$. (B) H5b: checkpoint chosen by lowest validation loss vs by lowest $|b_{val}|$, one line per seed, for S1, S2 (drift) and S3 (VPT); the titles give the paired difference with its CI.}
+\caption{\textbf{H1 and H5b.} (A) H1: within-class Spearman $\rho$ between one-step MSE and VPT (final drift where VPT is capped), 95\% CI (filled = VPT, open = final drift); a class passes if the CI of $|\rho|$ lies inside the shaded band $|\rho|<0.5$. (B) H5b: checkpoint chosen by lowest validation loss vs by lowest $|b_{val}|$, one line per seed, for S1, S2 (drift) and S3 (VPT); the titles give the paired difference with its CI.}
 \label{fig:h1h5b}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\linewidth]{fig4_h3_training.pdf}
-\caption{\textbf{H3: training objective.} VPT (top) and $\log_{10}$ final drift (bottom) per model and system for loss horizon $K\in\{1,5,20\}$ and input noise $\sigma=0.01$ at $K=1$ (base cell otherwise: RK4, $\dt=0.1$); mean over 10 seeds with 95\% CI.}
+\caption{\textbf{H3: training objective.} VPT (top) and $\log_{10}$ final drift (bottom) per model and system for loss horizon $K\in\{1,5,20\}$ (filled = $K=1$; $K=20$ for M1 and M3 only) and input noise $\sigma=0.01$ at $K=1$ (base cell otherwise: RK4, B1 direct, $\dt=0.1$); mean over 10 seeds with 95\% CI.}
 \label{fig:h3}
 \end{figure}
 
@@ -374,12 +356,6 @@ The repository holds the data and checkpoints (Git LFS), checksums, configuratio
 \centering
 \includegraphics[width=0.64\linewidth]{rep_figA1_training.pdf}
 \caption{\textbf{Training curves.} validation loss and $|b_{val}|$ at the 20 checkpoints, base cell (M3-s, G3: leapfrog), median over 10 seeds.}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.67\linewidth]{rep_figA2_checkpoints.pdf}
-\caption{\textbf{Checkpoint analysis} for S3 M3-s (leapfrog, $\dt=0.1$): all 20 checkpoints, one line per seed, black = median. Selection uses only the two validation columns.}
 \end{figure}
 
 \input{appendix_extensions}

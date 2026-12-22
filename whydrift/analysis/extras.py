@@ -310,7 +310,7 @@ def _arrow(ax, x0, y0, x1, y1):
 def fig_pipeline(out: Path):
     fig, (a, b) = plt.subplots(1, 2, figsize=(WIDTH, 2.6), gridspec_kw=dict(width_ratios=[1, 1]))
     for ax in (a, b):
-        ax.set_xlim(0, 1)
+        ax.set_xlim(-0.02, 1.02)  # margin: the outer box edges must not be clipped
         ax.set_ylim(0, 1)
         ax.axis("off")
     fs = 5.6
@@ -490,12 +490,13 @@ def fig_cumulative_bias(fr, cache: dict, out: Path, dt=0.1, n_steps=TEST_STEPS):
                 ax.scatter(p[:, 0], p[:, 1], s=6, marker=mk, color=color(m), alpha=0.6, linewidths=0)
     lim = 2.0
     ax.plot([-lim, lim], [-lim, lim], color=MUTED, ls=":", lw=0.8)
-    tk = [-1, -1e-2, -1e-4, 0, 1e-4, 1e-2, 1]
-    tl = ["$-1$", "", "$-10^{-4}$", "0", "$10^{-4}$", "", "1"]
+    tk = [-1, -1e-2, 0, 1e-2, 1]
+    tl = ["$-1$", "$-10^{-2}$", "0", "$10^{-2}$", "1"]
     for setter, tick in ((ax.set_xscale, ax.set_xticks), (ax.set_yscale, ax.set_yticks)):
         setter("symlog", linthresh=1e-4)
         tick(tk, tl, fontsize=5.5)
     ax.minorticks_off()
+    ax.tick_params(axis="x", labelrotation=45)
     ax.set_xlabel("predicted 1,000 $b_{rel}$")
     ax.set_ylabel("observed at step 1,000")
     ax.set_title("all seeds (marker = system)", fontsize=7)
@@ -503,7 +504,14 @@ def fig_cumulative_bias(fr, cache: dict, out: Path, dt=0.1, n_steps=TEST_STEPS):
              "(leapfrog); thin dotted line of the same colour: $n\\cdot b_{rel}$ with $b_{rel}$ measured from one step "
              "on test states. $\\Delta t$ = 0.1, median over seeds of the mean over 100 ICs.", ha="center", color=MUTED,
              fontsize=6.3, wrap=True)
+    hs = [plt.Line2D([], [], color=color(m), ls=ls, lw=1, label=lab) for m, ls, lab in
+          (("M1", "-", "B1, M1"), ("M2", "-", "M2"), ("M3", "-", "M3"), ("M2s", "--", "M2-s"), ("M3s", "--", "M3-s"))]
+    hs.append(plt.Line2D([], [], color=MUTED, ls=":", lw=0.8, label="$n\\cdot b_{rel}$"))
+    hs += [plt.Line2D([], [], color=MUTED, marker=mk, ls="none", ms=3, label=s.upper())
+           for s, mk in zip(SYSTEMS, ("o", "s", "^"))]
     fig.tight_layout()
+    fig.legend(handles=hs, loc="upper center", ncol=9, bbox_to_anchor=(0.5, 0.02), fontsize=5.8, columnspacing=1.2,
+               handletextpad=0.5)
     return save(fig, out, "rep_fig_d1_cumulative_bias")
 
 
@@ -734,11 +742,11 @@ def fig_h4_time(cache: dict, fr, oracle, verdicts, out: Path):
                     ax.plot(t[1:][ok[1:]], o[1:][ok[1:]], color=DT_COLOR[dt], ls=":", lw=0.7)
                 ra = cache.get(f"runaway|{k}")
                 if ra is not None and ra.max() > 0:
-                    ax.text(0.03, 0.95, f"$\\Delta t$ {dt:g}: {ra.min()}-{ra.max()} ICs run away",
-                            transform=ax.transAxes, ha="left", va="top", fontsize=5, color=DT_COLOR[dt])
+                    ax.text(0.03, 0.05, f"$\\Delta t$ {dt:g}: {ra.min()}-{ra.max()} ICs run away",
+                            transform=ax.transAxes, ha="left", va="bottom", fontsize=5, color=DT_COLOR[dt])
             ax.set_yscale("log")
             ax.set_xlim(0, 400)
-            ax.set_title(f"{SYS_TITLE[system]}, M3-s {'RK4' if integ == 'rk4' else 'leapfrog'}", fontsize=6.5,
+            ax.set_title(f"{system.upper()}, M3-s {'RK4' if integ == 'rk4' else 'leapfrog'}", fontsize=6.5,
                          loc="left")
             if j == 0:
                 ax.set_ylabel("median |$\\Delta E$|/$E_0$", fontsize=6.5)
@@ -834,15 +842,15 @@ def fig_jacobian(cache: dict, out: Path, fr):
     if not models:
         return []
     fig = plt.figure(figsize=(WIDTH, 1.9))
-    gs = fig.add_gridspec(1, 4, width_ratios=[1, 1, 0.06, 1.3], wspace=0.45)
-    axes = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[0, 3])]
+    gs = fig.add_gridspec(1, 5, width_ratios=[1, 1, 0.06, 0.55, 1.3], wspace=0.3)  # column 3: room for labels
+    axes = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[0, 4])]
     cax = fig.add_subplot(gs[0, 2])
     vmax = max(cache[f"jac_C|{m}"].max() for m in ("M2s",) if f"jac_C|{m}" in cache)
     for ax, m in zip(axes[:2], ("M2s", "M3s")):
         if f"jac_C|{m}" not in cache:
             continue
         im = ax.imshow(cache[f"jac_C|{m}"], cmap="Oranges", vmin=0, vmax=vmax)
-        ax.set_title(f"{m}: mean |J $-$ J$^\\top$|", fontsize=7)
+        ax.set_title(f"{m[:2]}-s: mean |J $-$ J$^\\top$|", fontsize=7)
         ax.set_xticks(range(8), range(1, 9), fontsize=5)
         ax.set_yticks(range(8), range(1, 9), fontsize=5)
         ax.grid(False)
@@ -853,7 +861,7 @@ def fig_jacobian(cache: dict, out: Path, fr):
         rel = cache[f"jac_rel|{m}"]
         rows = arm_rows(fr, "s3", m, integ="leapfrog")
         drift = by_seed(rows, log_drift) if rows else np.full_like(rel, np.nan)
-        ax.scatter(np.log10(np.maximum(rel, 1e-17)), drift, s=10, color=color(m), marker=MARKER[m], label=m)
+        ax.scatter(np.log10(np.maximum(rel, 1e-17)), drift, s=10, color=color(m), marker=MARKER[m], label=m.replace("s", "-s"))
     ax.set_xlabel("log$_{10}$ ||J$-$J$^\\top$||/||J||")
     ax.set_ylabel("log$_{10}$ final drift")
     ax.legend(fontsize=5.5)

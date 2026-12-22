@@ -309,9 +309,6 @@ def fig_h3(fr, out: Path):
                 ax.set_title(SYS_TITLE[system])
             if j == 0:
                 ax.set_ylabel(ylab)
-    fig.text(0.5, -0.04, "H3, RK4 (B1 direct), $\\Delta t$ = 0.1. Ticks: loss horizon K = 1 (filled), 5, 20 (M1, M3); "
-             "$\\sigma$ = input noise 0.01 at K = 1. Mean over 10 seeds, 95% CI.", ha="center", color=MUTED,
-             fontsize=6.5)
     fig.tight_layout()
     return save(fig, out, "fig4_h3_training")
 
