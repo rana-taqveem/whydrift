@@ -162,3 +162,23 @@ trades away trajectory accuracy.
 - **Rerun.** `python -m whydrift.analysis.hypotheses --runs runs --out results/verdicts.json` reproduces `verdicts.json`
   byte for byte (checked). `python -m whydrift.analysis.figures` re-plots from the cached rollout curves
   (`results/curves.npz`); add `--recompute` to roll out again.
+
+## Exploratory: learning-rate sensitivity of the base cell (22 Dec, after the verdicts)
+
+Why: the mid-report's prototype B1 drifted 5–6× less than the grid's B1 on S1/S2. The only material difference is the
+optimiser schedule: the prototype decayed Adam's learning rate from 1e-3 to 1e-5 (cosine); the frozen grid keeps 1e-3
+constant (DECISIONS §3). With a constant rate, val loss never settles (S1 B1 seeds span 100× at the final checkpoint).
+
+What: the 12 base-cell configurations retrained with the cosine schedule, nothing else changed
+(`scripts/lr_sensitivity_train.py`; "constant" mode reproduces the committed S1 B1 metrics exactly). Metrics in
+`lr_sensitivity/runs/` (no checkpoints). Table and macros: `python -m whydrift.analysis.lr_sensitivity` →
+`report/tables/t5_lr_sensitivity.tex`, `numbers_lr.tex`; report Discussion and appendix Table 7.
+
+Findings (frozen H2a/H5 code applied to these 12 runs only; no verdict changes):
+- S1/S2: drift falls 0.8–1.5 decades for every model, one-step MSE 14–95×; all S2 models reach the VPT cap. M3 stays
+  best by ≥ 1.5 decades. H2a still fails; H5a still passes on the base cell; H5b still fails (|b| pick now slightly worse).
+- S3: B1/M1 stay broken (VPT 1.7), so their failure is capacity, not the optimiser. M2 improves (drift −0.82 → −1.46,
+  VPT 26 → 34) and H2a's drift r becomes 0.62 [0.60, 0.64] (would pass). On the S3 base cell |b| no longer ranks drift
+  (ρ 0.25 vs 0.71 for MSE); among the trajectory-tracking M2/M3 it still does (0.42 vs −0.71).
+- Reading: verdicts stand as pre-registered, but absolute errors are optimiser-limited and the S3 cases of H2a and H5a
+  depend on training quality.

@@ -1,0 +1,475 @@
+{
+ "numbers": {
+  "lrBOneVptSTwoConst": "78",
+  "lrBOneVptSTwoCos": "100",
+  "lrBlackBoxVptSThree": "1.7",
+  "lrDriftGainMax": "1.5",
+  "lrDriftGainMin": "0.8",
+  "lrHfiveaSOneConst": "0.51 [0.36, 0.75]",
+  "lrHfiveaSOneCos": "1.01 [0.68, 1.36]",
+  "lrHfiveaSThreeConst": "-0.01 [-0.21, 0.14]",
+  "lrHfiveaSThreeCos": "-0.45 [-0.71, -0.23]",
+  "lrHfiveaSTwoConst": "0.46 [0.28, 0.67]",
+  "lrHfiveaSTwoCos": "0.40 [0.11, 0.77]",
+  "lrHtwoaSThreeConst": "fail",
+  "lrHtwoaSThreeCos": "pass",
+  "lrHtwoaSThreeDriftConst": "0.38 [0.26, 0.49]",
+  "lrHtwoaSThreeDriftCos": "0.62 [0.60, 0.64]",
+  "lrMThreeDriftSThreeCos": "-2.22",
+  "lrMThreeLeadMin": "1.5",
+  "lrMThreeLeadOne": "1.7",
+  "lrMThreeLeadTwo": "1.5",
+  "lrMTwoDriftSThreeConst": "-0.82",
+  "lrMTwoDriftSThreeCos": "-1.46",
+  "lrMTwoVptSThreeConst": "26.0",
+  "lrMTwoVptSThreeCos": "34.2",
+  "lrMseGainMax": "95",
+  "lrMseGainMin": "14",
+  "lrRhoBSThreeCos": "0.25",
+  "lrRhoBTrackConst": "0.56",
+  "lrRhoBTrackCos": "0.42",
+  "lrRhoMseSThreeCos": "0.71",
+  "lrRhoMseTrackConst": "-0.67",
+  "lrRhoMseTrackCos": "-0.71"
+ },
+ "summary": {
+  "models": {
+   "s1/B1": {
+    "constant": {
+     "abs_b": 5.493977282317019e-05,
+     "log_drift": -1.3792054068798136,
+     "mse": 9.807686249402249e-08,
+     "vpt": 100.0
+    },
+    "cosine": {
+     "abs_b": 2.1339093953330516e-06,
+     "log_drift": -2.473670021672498,
+     "mse": 1.0330756611412708e-09,
+     "vpt": 100.0
+    }
+   },
+   "s1/M1": {
+    "constant": {
+     "abs_b": 0.00012504786174214431,
+     "log_drift": -1.0432167996700428,
+     "mse": 3.8997278393306545e-08,
+     "vpt": 100.0
+    },
+    "cosine": {
+     "abs_b": 2.6557951792084087e-06,
+     "log_drift": -2.5301215452285573,
+     "mse": 1.0286909574658607e-09,
+     "vpt": 100.0
+    }
+   },
+   "s1/M2": {
+    "constant": {
+     "abs_b": 4.700209295360183e-05,
+     "log_drift": -1.6624484645786022,
+     "mse": 2.3485296229320006e-08,
+     "vpt": 100.0
+    },
+    "cosine": {
+     "abs_b": 1.7743948250342657e-06,
+     "log_drift": -2.4610124211634634,
+     "mse": 4.13309052519246e-10,
+     "vpt": 100.0
+    }
+   },
+   "s1/M3": {
+    "constant": {
+     "abs_b": 1.8943374990555336e-06,
+     "log_drift": -3.1983680742865994,
+     "mse": 2.4930400786211228e-08,
+     "vpt": 100.0
+    },
+    "cosine": {
+     "abs_b": 2.840627683079112e-07,
+     "log_drift": -4.224159254171166,
+     "mse": 1.1941385972678619e-09,
+     "vpt": 100.0
+    }
+   },
+   "s2/B1": {
+    "constant": {
+     "abs_b": 0.00010136959711195474,
+     "log_drift": -1.204973360070108,
+     "mse": 6.961369407541063e-08,
+     "vpt": 77.96000000000001
+    },
+    "cosine": {
+     "abs_b": 4.894556458469238e-06,
+     "log_drift": -2.2231343486415938,
+     "mse": 2.433881308609984e-09,
+     "vpt": 100.0
+    }
+   },
+   "s2/M1": {
+    "constant": {
+     "abs_b": 7.410316066815099e-05,
+     "log_drift": -1.278099104816631,
+     "mse": 6.743792633862574e-08,
+     "vpt": 81.60499999999999
+    },
+    "cosine": {
+     "abs_b": 5.027248618852627e-06,
+     "log_drift": -2.182968039083011,
+     "mse": 2.516633869549983e-09,
+     "vpt": 100.0
+    }
+   },
+   "s2/M2": {
+    "constant": {
+     "abs_b": 5.239150219762647e-05,
+     "log_drift": -1.4675449649354406,
+     "mse": 2.3650410355800486e-08,
+     "vpt": 89.43500000000002
+    },
+    "cosine": {
+     "abs_b": 2.5885881655258396e-06,
+     "log_drift": -2.4280767552584552,
+     "mse": 1.569486909957381e-09,
+     "vpt": 100.0
+    }
+   },
+   "s2/M3": {
+    "constant": {
+     "abs_b": 2.984717076751163e-06,
+     "log_drift": -2.6816102537094673,
+     "mse": 2.9309598228691984e-08,
+     "vpt": 100.0
+    },
+    "cosine": {
+     "abs_b": 4.588667716529913e-07,
+     "log_drift": -3.9522293886756215,
+     "mse": 2.062827698746239e-09,
+     "vpt": 100.0
+    }
+   },
+   "s3/B1": {
+    "constant": {
+     "abs_b": 0.0007861545418663227,
+     "log_drift": -0.26206842747864567,
+     "mse": 0.0011120121190508374,
+     "vpt": 1.6700000000000004
+    },
+    "cosine": {
+     "abs_b": 0.00012639563847195446,
+     "log_drift": -0.4334204563034164,
+     "mse": 0.001077886625493039,
+     "vpt": 1.6650000000000003
+    }
+   },
+   "s3/M1": {
+    "constant": {
+     "abs_b": 0.000739097780469481,
+     "log_drift": -0.08279338242352961,
+     "mse": 0.0011119317188078024,
+     "vpt": 1.6700000000000004
+    },
+    "cosine": {
+     "abs_b": 8.220319897073474e-05,
+     "log_drift": -0.22425556514380546,
+     "mse": 0.0010782519338473542,
+     "vpt": 1.6949999999999998
+    }
+   },
+   "s3/M2": {
+    "constant": {
+     "abs_b": 0.0001681687718643821,
+     "log_drift": -0.8205410252096158,
+     "mse": 1.0555856107511537e-05,
+     "vpt": 25.995000000000005
+    },
+    "cosine": {
+     "abs_b": 4.062197185549754e-05,
+     "log_drift": -1.460777467815934,
+     "mse": 1.5263430218854217e-05,
+     "vpt": 34.160000000000004
+    }
+   },
+   "s3/M3": {
+    "constant": {
+     "abs_b": 2.3906446986997113e-05,
+     "log_drift": -2.0352003221638233,
+     "mse": 2.2618695833980414e-05,
+     "vpt": 25.425000000000004
+    },
+    "cosine": {
+     "abs_b": 2.506347408206537e-05,
+     "log_drift": -2.219521646344492,
+     "mse": 2.713876754777981e-05,
+     "vpt": 25.119999999999997
+    }
+   }
+  },
+  "rho_tracking_s3": {
+   "constant": {
+    "b": 0.5593984962406015,
+    "mse": -0.669172932330827
+   },
+   "cosine": {
+    "b": 0.42255639097744363,
+    "mse": -0.7052631578947368
+   }
+  },
+  "verdicts": {
+   "constant": {
+    "H2a s1": {
+     "ci": null,
+     "estimate": null,
+     "notes": "E6: every evaluable metric must pass",
+     "verdict": "FAIL"
+    },
+    "H2a s1/log10_drift_final": {
+     "ci": [
+      0.0650473263398846,
+      0.5110107779764079
+     ],
+     "estimate": 0.28732631078007864,
+     "notes": "pass if CI of r above 0.5",
+     "verdict": "FAIL"
+    },
+    "H2a s1/vpt": {
+     "ci": [
+      NaN,
+      NaN
+     ],
+     "estimate": NaN,
+     "notes": "CI of e_M1 - e_M3 [0, 0] includes 0",
+     "verdict": "INCONCLUSIVE"
+    },
+    "H2a s2": {
+     "ci": null,
+     "estimate": null,
+     "notes": "E6: every evaluable metric must pass",
+     "verdict": "FAIL"
+    },
+    "H2a s2/log10_drift_final": {
+     "ci": [
+      -0.12882509881479406,
+      0.3525248065595685
+     ],
+     "estimate": 0.13497994673448407,
+     "notes": "pass if CI of r above 0.5",
+     "verdict": "FAIL"
+    },
+    "H2a s2/vpt": {
+     "ci": [
+      -0.8439883636679341,
+      0.8948128066537757
+     ],
+     "estimate": 0.42565914650720427,
+     "notes": "pass if CI of r above 0.5",
+     "verdict": "FAIL"
+    },
+    "H2a s3": {
+     "ci": null,
+     "estimate": null,
+     "notes": "E6: every evaluable metric must pass",
+     "verdict": "FAIL"
+    },
+    "H2a s3/log10_drift_final": {
+     "ci": [
+      0.25641203590212297,
+      0.4891562508213216
+     ],
+     "estimate": 0.3778657142471642,
+     "notes": "pass if CI of r above 0.5",
+     "verdict": "FAIL"
+    },
+    "H2a s3/vpt": {
+     "ci": [
+      0.900904413836654,
+      1.154863777194164
+     ],
+     "estimate": 1.023994948431909,
+     "notes": "pass if CI of r above 0.5",
+     "verdict": "PASS"
+    },
+    "H5 s1/(a)": {
+     "ci": [
+      0.3597793121243548,
+      0.7545306205415574
+     ],
+     "estimate": 0.5138836772983115,
+     "notes": "rho(|b|,drift)=0.969, rho(mse,drift)=0.455; pass if CI above 0",
+     "verdict": "PASS"
+    },
+    "H5 s1/(b)": {
+     "ci": [
+      -0.008182555172176158,
+      0.250877547962595
+     ],
+     "estimate": 0.12053611596248041,
+     "notes": "paired by seed over 4 runs; same checkpoint picked in 15% of cases; capped rule fired",
+     "verdict": "FAIL"
+    },
+    "H5 s2/(a)": {
+     "ci": [
+      0.27931151892955935,
+      0.6741444151936813
+     ],
+     "estimate": 0.4555347091932458,
+     "notes": "rho(|b|,drift)=0.969, rho(mse,drift)=0.514; pass if CI above 0",
+     "verdict": "PASS"
+    },
+    "H5 s2/(b)": {
+     "ci": [
+      -0.0014660303443918166,
+      0.17804813900060684
+     ],
+     "estimate": 0.0876587791337479,
+     "notes": "paired by seed over 4 runs; same checkpoint picked in 10% of cases; capped rule fired",
+     "verdict": "FAIL"
+    },
+    "H5 s3/(a)": {
+     "ci": [
+      -0.20585348932238925,
+      0.13576695456873247
+     ],
+     "estimate": -0.011257035647279534,
+     "notes": "rho(|b|,drift)=0.688, rho(mse,drift)=0.700; pass if CI above 0",
+     "verdict": "FAIL"
+    },
+    "H5 s3/(b)": {
+     "ci": [
+      -4.35878125,
+      -0.1987500000000005
+     ],
+     "estimate": -2.2037500000000003,
+     "notes": "paired by seed over 4 runs; same checkpoint picked in 10% of cases; capped rule not fired",
+     "verdict": "FAIL"
+    }
+   },
+   "cosine": {
+    "H2a s1": {
+     "ci": null,
+     "estimate": null,
+     "notes": "E6: every evaluable metric must pass",
+     "verdict": "FAIL"
+    },
+    "H2a s1/log10_drift_final": {
+     "ci": [
+      -0.18301900023440865,
+      0.08607664032603649
+     ],
+     "estimate": -0.04079550514151816,
+     "notes": "pass if CI of r above 0.5",
+     "verdict": "FAIL"
+    },
+    "H2a s1/vpt": {
+     "ci": [
+      NaN,
+      NaN
+     ],
+     "estimate": NaN,
+     "notes": "CI of e_M1 - e_M3 [0, 0] includes 0",
+     "verdict": "INCONCLUSIVE"
+    },
+    "H2a s2": {
+     "ci": null,
+     "estimate": null,
+     "notes": "E6: every evaluable metric must pass",
+     "verdict": "FAIL"
+    },
+    "H2a s2/log10_drift_final": {
+     "ci": [
+      0.054991931304009825,
+      0.2152623616983404
+     ],
+     "estimate": 0.13853731458717675,
+     "notes": "pass if CI of r above 0.5",
+     "verdict": "FAIL"
+    },
+    "H2a s2/vpt": {
+     "ci": [
+      NaN,
+      NaN
+     ],
+     "estimate": NaN,
+     "notes": "CI of e_M1 - e_M3 [0, 0] includes 0",
+     "verdict": "INCONCLUSIVE"
+    },
+    "H2a s3": {
+     "ci": null,
+     "estimate": null,
+     "notes": "E6: every evaluable metric must pass",
+     "verdict": "PASS"
+    },
+    "H2a s3/log10_drift_final": {
+     "ci": [
+      0.5959384035609668,
+      0.6427781102687589
+     ],
+     "estimate": 0.6197278219294089,
+     "notes": "pass if CI of r above 0.5",
+     "verdict": "PASS"
+    },
+    "H2a s3/vpt": {
+     "ci": [
+      1.2763636820920852,
+      1.4955337092365881
+     ],
+     "estimate": 1.385912486659552,
+     "notes": "pass if CI of r above 0.5",
+     "verdict": "PASS"
+    },
+    "H5 s1/(a)": {
+     "ci": [
+      0.6831697152232471,
+      1.3578029333501107
+     ],
+     "estimate": 1.0127579737335837,
+     "notes": "rho(|b|,drift)=0.596, rho(mse,drift)=-0.417; pass if CI above 0",
+     "verdict": "PASS"
+    },
+    "H5 s1/(b)": {
+     "ci": [
+      -0.19037131334831486,
+      -0.0829575570754033
+     ],
+     "estimate": -0.14063658298134024,
+     "notes": "paired by seed over 4 runs; same checkpoint picked in 22% of cases; capped rule fired",
+     "verdict": "FAIL"
+    },
+    "H5 s2/(a)": {
+     "ci": [
+      0.10732612781954887,
+      0.7748510471936636
+     ],
+     "estimate": 0.39624765478424023,
+     "notes": "rho(|b|,drift)=0.683, rho(mse,drift)=0.287; pass if CI above 0",
+     "verdict": "PASS"
+    },
+    "H5 s2/(b)": {
+     "ci": [
+      -0.2411559655060458,
+      -0.06899731907002166
+     ],
+     "estimate": -0.1579466092426791,
+     "notes": "paired by seed over 4 runs; same checkpoint picked in 15% of cases; capped rule fired",
+     "verdict": "FAIL"
+    },
+    "H5 s3/(a)": {
+     "ci": [
+      -0.7081609627679578,
+      -0.2256282880549215
+     ],
+     "estimate": -0.45365853658536587,
+     "notes": "rho(|b|,drift)=0.253, rho(mse,drift)=0.706; pass if CI above 0",
+     "verdict": "FAIL"
+    },
+    "H5 s3/(b)": {
+     "ci": [
+      -2.9113125,
+      -0.7437500000000002
+     ],
+     "estimate": -1.7475,
+     "notes": "paired by seed over 4 runs; same checkpoint picked in 10% of cases; capped rule not fired",
+     "verdict": "FAIL"
+    }
+   }
+  }
+ }
+}

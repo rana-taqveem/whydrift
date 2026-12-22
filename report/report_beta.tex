@@ -39,6 +39,7 @@
 \newcommand{\brel}{b_{\mathrm{rel}}}
 \newcommand{\verdict}[1]{\textsc{#1}}
 \input{tables/numbers.tex}
+\input{tables/numbers_lr.tex}
 \graphicspath{{figures/}}
 
 \title{\vspace{-0.6cm}\textbf{Why Do Learned Simulators Drift?}\\[2pt]
@@ -186,20 +187,23 @@ On the S2 test set beyond the training energies (swings of 134--162$^\circ$), ev
 \label{sec:discussion}
 \paragraph{Why do learned simulators drift?} Mostly through a systematic per-step energy error. Across models, the one-step bias ranks long-run drift better than one-step error, and its sign usually gives the direction of the energy change, although typically only part of $n\cdot b$ accumulates (median \dOneRatioThree--\dOneRatioTwo{} of it). A learned energy removes the bias in continuous time, leaving integrator and energy-fit errors; on a coupled system a learned force without a potential is non-conservative and drifts more (H2b). Energy, however, is not trajectory: a Hamiltonian network can keep its energy and lose the phase, mildly in range (Fig.~\ref{fig:anatomy}) and badly out of range (Fig.~\ref{fig:ood}). And $b$ is a diagnostic, not a selection objective (H5b).
 
-\paragraph{Completed work.} Since the mid-project report we (i) locked the hypotheses, pass rules, the relative bias and the $\beta$-FPUT system and froze the rules in code before any main run; (ii) generated and audited all S1--S3 splits (0 rejections) with SHA-256 checksums; (iii) implemented all seven model families, the vectorised $K$-step trainer, the evaluator and the B0 oracle sweep, covered by 339 passing tests; (iv) trained and scored the full core grid of \nConfigs{} configurations $\times$ 10 seeds; and (v) produced the verdicts, figures, tables and the exploratory diagnostics D1--D3. The mid-report numbers came from a NumPy prototype; all numbers here come from the JAX package and may differ slightly.
+\paragraph{Completed work.} Since the mid-project report we (i) locked the hypotheses, pass rules, the relative bias and the $\beta$-FPUT system and froze the rules in code before any main run; (ii) generated and audited all S1--S3 splits (0 rejections) with SHA-256 checksums; (iii) implemented all seven model families, the vectorised $K$-step trainer, the evaluator and the B0 oracle sweep, covered by 339 passing tests; (iv) trained and scored the full core grid of \nConfigs{} configurations $\times$ 10 seeds; and (v) produced the verdicts, figures, tables and the exploratory diagnostics D1--D3. The mid-report numbers came from a NumPy prototype that decayed the learning rate; all numbers here come from the JAX package with the constant rate fixed in the pilot, so its errors and drift are higher (see the sensitivity paragraph below).
+
+\paragraph{Sensitivity to the learning-rate schedule (exploratory).} After the verdicts we retrained the 12 base-cell configurations with the prototype's cosine decay from $10^{-3}$ to $10^{-5}$, everything else unchanged (Table~\ref{tab:lr}). On S1 and S2 every model's drift falls by \lrDriftGainMin--\lrDriftGainMax{} decades and its one-step error by a factor of \lrMseGainMin--\lrMseGainMax; M3 stays best by at least \lrMThreeLeadMin{} decades, and H5a still holds on the base cell. On S3 two results move. M2 now closes more than half of the M1$\to$M3 drift gap ($r=\lrHtwoaSThreeDriftCos$), so H2a would pass there. And across the S3 base cell $|b|$ no longer ranks drift ($\rho=\lrRhoBSThreeCos$ vs \lrRhoMseSThreeCos{} for one-step MSE; already not separable with the constant rate on this cell alone, \lrHfiveaSThreeConst). This comes from B1 and M1, which leave the trajectory within \lrBlackBoxVptSThree{} time units, so their drift is set by states where $b$ was never measured; among M2 and M3, which track it, $|b|$ still rises with drift ($\rho=\lrRhoBTrackCos$) and one-step MSE does not ($\rho=\lrRhoMseTrackCos$). The frozen verdicts stand as pre-registered, but absolute errors here are limited by the optimiser, and the S3 cases of H2a and H5a depend on how well the models are trained.
 
 \paragraph{Challenges.} \emph{Compute:} multi-step training through the integrator is expensive ($K=20$ M3 took about 3\,h per 10-seed run in the pilot), so the 11 slowest configurations were trained on a Colab NVIDIA L4 GPU in float64 and all runs were scored on one CPU against the same committed data. CPU and GPU training agree to $10^{-14}$ after 1{,}000 updates but are not bit-identical over 20{,}000 updates (Appendix~\ref{app:prov}). \emph{Capped metrics:} on S1 most models reach the VPT horizon, so the pre-registered rule switches to drift there. \emph{Hidden tails:} median metrics masked the S3 leapfrog runaways at $\dt=0.4$, which we report separately. \emph{Capacity:} S3 M1 plateaus at a validation loss of about $10^{-3}$ at two learning rates, a capacity limit of the black box rather than an optimisation failure.
 
-\paragraph{Limitations.} Small MLPs; three low-dimensional conservative systems; one learning rate and update budget fixed in a pilot; 10 seeds, so some CIs are wide (H2a on S2). Diagnostics D1--D3 were added after the verdicts and carry no pass rule.
+\paragraph{Limitations.} Small MLPs; three low-dimensional conservative systems; one constant learning rate and update budget fixed in a pilot, which leaves the models short of their best accuracy (sensitivity check above, base cell only); 10 seeds, so some CIs are wide (H2a on S2). Diagnostics D1--D3 were added after the verdicts and carry no pass rule.
 
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
-The one-step energy bias $b$ predicts 1{,}000-step drift better than one-step error on every system, and the energy usually moves in its direction. Energy structure matters once a system has more than one degree of freedom. Conserving energy does not guarantee a correct trajectory, and $b$ alone is not a good way to choose checkpoints. All core experiments are complete; the remaining steps are:
-(1) run the optional, pre-planned blocks if time allows: $K\in\{2,10\}$, $\sigma=0.03$, and M2-s and G3 in the full step-size sweep;
-(2) analyse the per-energy-bin bias that the evaluator already records, to test whether drift near the pendulum separatrix is driven by a local bias;
-(3) explain the small positive leapfrog trends of learned models, for example through the shadow Hamiltonian of the learned field;
-(4) extend the study to larger graphs and dissipative systems, and test whether penalising $b$ during training reduces drift, a remedy we deliberately left out of this study;
-(5) merge the branch into \texttt{main} with the final tag after team review.
+In the frozen grid, the one-step energy bias $b$ predicts 1{,}000-step drift better than one-step error on every system, and the energy usually moves in its direction; on the chain this holds only for models that track the trajectory. Energy structure matters once a system has more than one degree of freedom. Conserving energy does not guarantee a correct trajectory, and $b$ alone is not a good way to choose checkpoints. All core experiments are complete; the remaining steps are:
+(1) retrain the full grid with the decaying learning rate and re-apply the frozen rules, to separate model effects from optimiser noise;
+(2) run the optional, pre-planned blocks if time allows: $K\in\{2,10\}$, $\sigma=0.03$, and M2-s and G3 in the full step-size sweep;
+(3) analyse the per-energy-bin bias that the evaluator already records, to test whether drift near the pendulum separatrix is driven by a local bias;
+(4) explain the small positive leapfrog trends of learned models, for example through the shadow Hamiltonian of the learned field;
+(5) extend the study to larger graphs and dissipative systems, and test whether penalising $b$ during training reduces drift, a remedy we deliberately left out of this study;
+(6) merge the branch into \texttt{main} with the final tag after team review.
 
 \paragraph{Use of LLMs.} We used Claude (Anthropic) as a coding and writing assistant for parts of the implementation, tests, figure code and editing of this text. All design decisions, pass rules and verdicts were set and checked by the team; every number is generated from our runs by the scripts in the repository.
 
@@ -251,6 +255,13 @@ The one-step energy bias $b$ predicts 1{,}000-step drift better than one-step er
 \caption{\textbf{Systems and reference data} (from \texttt{data/*\_meta.json}).}
 \label{tab:systems}
 \input{tables/t1_systems.tex}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{\textbf{Learning-rate sensitivity of the base cell (exploratory, after the verdicts).} $\dt=0.1$, $K=1$, $\sigma=0$, RK4; final checkpoint, mean over 10 seeds. ``Constant'' is the frozen grid (Adam, $10^{-3}$); ``cosine'' decays it to $10^{-5}$ over the same 20{,}000 updates, everything else unchanged. The bottom rows apply the frozen H2a and H5a code to these 12 runs only, so they are not the report's verdicts (H5a there pools every configuration). From \texttt{results/lr\_sensitivity/} via \texttt{python -m whydrift.analysis.lr\_sensitivity}.}
+\label{tab:lr}
+\input{tables/t5_lr_sensitivity.tex}
 \end{table}
 
 \clearpage

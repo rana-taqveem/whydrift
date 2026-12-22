@@ -1,0 +1,594 @@
+{
+ "runs": [
+  "s1_B1_K1_n0_none-none_dt0.1_c7196781",
+  "s1_M1_K1_n0_rk4-rk4_dt0.1_e749803c",
+  "s1_M2_K1_n0_rk4-rk4_dt0.1_a837e8bd",
+  "s1_M3_K1_n0_rk4-rk4_dt0.1_14c67031",
+  "s2_B1_K1_n0_none-none_dt0.1_5a3d6c80",
+  "s2_M1_K1_n0_rk4-rk4_dt0.1_dd584262",
+  "s2_M2_K1_n0_rk4-rk4_dt0.1_023253f2",
+  "s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933",
+  "s3_B1_K1_n0_none-none_dt0.1_61de7e19",
+  "s3_M1_K1_n0_rk4-rk4_dt0.1_deade0b2",
+  "s3_M2_K1_n0_rk4-rk4_dt0.1_534d2ba2",
+  "s3_M3_K1_n0_rk4-rk4_dt0.1_c8cb1e8e"
+ ],
+ "per_model": [
+  {
+   "run": "s1_B1_K1_n0_none-none_dt0.1_c7196781",
+   "system": "s1",
+   "model": "B1",
+   "vpt": [
+    100.0,
+    100.0
+   ],
+   "log_drift": [
+    -1.3792054068798136,
+    -2.473670021672498
+   ],
+   "mse": [
+    9.807686249402249e-08,
+    1.0330756611412708e-09
+   ],
+   "abs_b": [
+    5.493977282317019e-05,
+    2.1339093953330516e-06
+   ]
+  },
+  {
+   "run": "s1_M1_K1_n0_rk4-rk4_dt0.1_e749803c",
+   "system": "s1",
+   "model": "M1",
+   "vpt": [
+    100.0,
+    100.0
+   ],
+   "log_drift": [
+    -1.0432167996700428,
+    -2.5301215452285573
+   ],
+   "mse": [
+    3.8997278393306545e-08,
+    1.0286909574658607e-09
+   ],
+   "abs_b": [
+    0.00012504786174214431,
+    2.6557951792084087e-06
+   ]
+  },
+  {
+   "run": "s1_M2_K1_n0_rk4-rk4_dt0.1_a837e8bd",
+   "system": "s1",
+   "model": "M2",
+   "vpt": [
+    100.0,
+    100.0
+   ],
+   "log_drift": [
+    -1.6624484645786022,
+    -2.4610124211634634
+   ],
+   "mse": [
+    2.3485296229320006e-08,
+    4.13309052519246e-10
+   ],
+   "abs_b": [
+    4.700209295360183e-05,
+    1.7743948250342657e-06
+   ]
+  },
+  {
+   "run": "s1_M3_K1_n0_rk4-rk4_dt0.1_14c67031",
+   "system": "s1",
+   "model": "M3",
+   "vpt": [
+    100.0,
+    100.0
+   ],
+   "log_drift": [
+    -3.1983680742865994,
+    -4.224159254171166
+   ],
+   "mse": [
+    2.4930400786211228e-08,
+    1.1941385972678619e-09
+   ],
+   "abs_b": [
+    1.8943374990555336e-06,
+    2.840627683079112e-07
+   ]
+  },
+  {
+   "run": "s2_B1_K1_n0_none-none_dt0.1_5a3d6c80",
+   "system": "s2",
+   "model": "B1",
+   "vpt": [
+    77.96000000000001,
+    100.0
+   ],
+   "log_drift": [
+    -1.204973360070108,
+    -2.2231343486415938
+   ],
+   "mse": [
+    6.961369407541063e-08,
+    2.433881308609984e-09
+   ],
+   "abs_b": [
+    0.00010136959711195474,
+    4.894556458469238e-06
+   ]
+  },
+  {
+   "run": "s2_M1_K1_n0_rk4-rk4_dt0.1_dd584262",
+   "system": "s2",
+   "model": "M1",
+   "vpt": [
+    81.60499999999999,
+    100.0
+   ],
+   "log_drift": [
+    -1.278099104816631,
+    -2.182968039083011
+   ],
+   "mse": [
+    6.743792633862574e-08,
+    2.516633869549983e-09
+   ],
+   "abs_b": [
+    7.410316066815099e-05,
+    5.027248618852627e-06
+   ]
+  },
+  {
+   "run": "s2_M2_K1_n0_rk4-rk4_dt0.1_023253f2",
+   "system": "s2",
+   "model": "M2",
+   "vpt": [
+    89.43500000000002,
+    100.0
+   ],
+   "log_drift": [
+    -1.4675449649354406,
+    -2.4280767552584552
+   ],
+   "mse": [
+    2.3650410355800486e-08,
+    1.569486909957381e-09
+   ],
+   "abs_b": [
+    5.239150219762647e-05,
+    2.5885881655258396e-06
+   ]
+  },
+  {
+   "run": "s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933",
+   "system": "s2",
+   "model": "M3",
+   "vpt": [
+    100.0,
+    100.0
+   ],
+   "log_drift": [
+    -2.6816102537094673,
+    -3.9522293886756215
+   ],
+   "mse": [
+    2.9309598228691984e-08,
+    2.062827698746239e-09
+   ],
+   "abs_b": [
+    2.984717076751163e-06,
+    4.588667716529913e-07
+   ]
+  },
+  {
+   "run": "s3_B1_K1_n0_none-none_dt0.1_61de7e19",
+   "system": "s3",
+   "model": "B1",
+   "vpt": [
+    1.6700000000000004,
+    1.6650000000000003
+   ],
+   "log_drift": [
+    -0.26206842747864567,
+    -0.4334204563034164
+   ],
+   "mse": [
+    0.0011120121190508374,
+    0.001077886625493039
+   ],
+   "abs_b": [
+    0.0007861545418663227,
+    0.00012639563847195446
+   ]
+  },
+  {
+   "run": "s3_M1_K1_n0_rk4-rk4_dt0.1_deade0b2",
+   "system": "s3",
+   "model": "M1",
+   "vpt": [
+    1.6700000000000004,
+    1.6949999999999998
+   ],
+   "log_drift": [
+    -0.08279338242352961,
+    -0.22425556514380546
+   ],
+   "mse": [
+    0.0011119317188078024,
+    0.0010782519338473542
+   ],
+   "abs_b": [
+    0.000739097780469481,
+    8.220319897073474e-05
+   ]
+  },
+  {
+   "run": "s3_M2_K1_n0_rk4-rk4_dt0.1_534d2ba2",
+   "system": "s3",
+   "model": "M2",
+   "vpt": [
+    25.995000000000005,
+    34.160000000000004
+   ],
+   "log_drift": [
+    -0.8205410252096158,
+    -1.460777467815934
+   ],
+   "mse": [
+    1.0555856107511537e-05,
+    1.5263430218854217e-05
+   ],
+   "abs_b": [
+    0.0001681687718643821,
+    4.062197185549754e-05
+   ]
+  },
+  {
+   "run": "s3_M3_K1_n0_rk4-rk4_dt0.1_c8cb1e8e",
+   "system": "s3",
+   "model": "M3",
+   "vpt": [
+    25.425000000000004,
+    25.119999999999997
+   ],
+   "log_drift": [
+    -2.0352003221638233,
+    -2.219521646344492
+   ],
+   "mse": [
+    2.2618695833980414e-05,
+    2.713876754777981e-05
+   ],
+   "abs_b": [
+    2.3906446986997113e-05,
+    2.506347408206537e-05
+   ]
+  }
+ ],
+ "h2a": {
+  "constant": [
+   {
+    "scope": "s1/vpt",
+    "verdict": "INCONCLUSIVE",
+    "estimate": NaN,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "n": 30,
+    "notes": "CI of e_M1 - e_M3 [0, 0] includes 0"
+   },
+   {
+    "scope": "s1/log10_drift_final",
+    "verdict": "FAIL",
+    "estimate": 0.28732631078007864,
+    "ci": [
+     0.0650473263398846,
+     0.5110107779764079
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+   },
+   {
+    "scope": "s1",
+    "verdict": "FAIL",
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "E6: every evaluable metric must pass"
+   },
+   {
+    "scope": "s2/vpt",
+    "verdict": "FAIL",
+    "estimate": 0.42565914650720427,
+    "ci": [
+     -0.8439883636679341,
+     0.8948128066537757
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+   },
+   {
+    "scope": "s2/log10_drift_final",
+    "verdict": "FAIL",
+    "estimate": 0.13497994673448407,
+    "ci": [
+     -0.12882509881479406,
+     0.3525248065595685
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+   },
+   {
+    "scope": "s2",
+    "verdict": "FAIL",
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "E6: every evaluable metric must pass"
+   },
+   {
+    "scope": "s3/vpt",
+    "verdict": "PASS",
+    "estimate": 1.023994948431909,
+    "ci": [
+     0.900904413836654,
+     1.154863777194164
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+   },
+   {
+    "scope": "s3/log10_drift_final",
+    "verdict": "FAIL",
+    "estimate": 0.3778657142471642,
+    "ci": [
+     0.25641203590212297,
+     0.4891562508213216
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+   },
+   {
+    "scope": "s3",
+    "verdict": "FAIL",
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "E6: every evaluable metric must pass"
+   }
+  ],
+  "cosine": [
+   {
+    "scope": "s1/vpt",
+    "verdict": "INCONCLUSIVE",
+    "estimate": NaN,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "n": 30,
+    "notes": "CI of e_M1 - e_M3 [0, 0] includes 0"
+   },
+   {
+    "scope": "s1/log10_drift_final",
+    "verdict": "FAIL",
+    "estimate": -0.04079550514151816,
+    "ci": [
+     -0.18301900023440865,
+     0.08607664032603649
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+   },
+   {
+    "scope": "s1",
+    "verdict": "FAIL",
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "E6: every evaluable metric must pass"
+   },
+   {
+    "scope": "s2/vpt",
+    "verdict": "INCONCLUSIVE",
+    "estimate": NaN,
+    "ci": [
+     NaN,
+     NaN
+    ],
+    "n": 30,
+    "notes": "CI of e_M1 - e_M3 [0, 0] includes 0"
+   },
+   {
+    "scope": "s2/log10_drift_final",
+    "verdict": "FAIL",
+    "estimate": 0.13853731458717675,
+    "ci": [
+     0.054991931304009825,
+     0.2152623616983404
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+   },
+   {
+    "scope": "s2",
+    "verdict": "FAIL",
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "E6: every evaluable metric must pass"
+   },
+   {
+    "scope": "s3/vpt",
+    "verdict": "PASS",
+    "estimate": 1.385912486659552,
+    "ci": [
+     1.2763636820920852,
+     1.4955337092365881
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+   },
+   {
+    "scope": "s3/log10_drift_final",
+    "verdict": "PASS",
+    "estimate": 0.6197278219294089,
+    "ci": [
+     0.5959384035609668,
+     0.6427781102687589
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+   },
+   {
+    "scope": "s3",
+    "verdict": "PASS",
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "E6: every evaluable metric must pass"
+   }
+  ]
+ },
+ "h5": {
+  "constant": [
+   {
+    "scope": "s1/(a)",
+    "verdict": "PASS",
+    "estimate": 0.5138836772983115,
+    "ci": [
+     0.3597793121243548,
+     0.7545306205415574
+    ],
+    "n": 40,
+    "notes": "rho(|b|,drift)=0.969, rho(mse,drift)=0.455; pass if CI above 0"
+   },
+   {
+    "scope": "s1/(b)",
+    "verdict": "FAIL",
+    "estimate": 0.12053611596248041,
+    "ci": [
+     -0.008182555172176158,
+     0.250877547962595
+    ],
+    "n": 40,
+    "notes": "paired by seed over 4 runs; same checkpoint picked in 15% of cases; capped rule fired"
+   },
+   {
+    "scope": "s2/(a)",
+    "verdict": "PASS",
+    "estimate": 0.4555347091932458,
+    "ci": [
+     0.27931151892955935,
+     0.6741444151936813
+    ],
+    "n": 40,
+    "notes": "rho(|b|,drift)=0.969, rho(mse,drift)=0.514; pass if CI above 0"
+   },
+   {
+    "scope": "s2/(b)",
+    "verdict": "FAIL",
+    "estimate": 0.0876587791337479,
+    "ci": [
+     -0.0014660303443918166,
+     0.17804813900060684
+    ],
+    "n": 40,
+    "notes": "paired by seed over 4 runs; same checkpoint picked in 10% of cases; capped rule fired"
+   },
+   {
+    "scope": "s3/(a)",
+    "verdict": "FAIL",
+    "estimate": -0.011257035647279534,
+    "ci": [
+     -0.20585348932238925,
+     0.13576695456873247
+    ],
+    "n": 40,
+    "notes": "rho(|b|,drift)=0.688, rho(mse,drift)=0.700; pass if CI above 0"
+   },
+   {
+    "scope": "s3/(b)",
+    "verdict": "FAIL",
+    "estimate": -2.2037500000000003,
+    "ci": [
+     -4.35878125,
+     -0.1987500000000005
+    ],
+    "n": 40,
+    "notes": "paired by seed over 4 runs; same checkpoint picked in 10% of cases; capped rule not fired"
+   }
+  ],
+  "cosine": [
+   {
+    "scope": "s1/(a)",
+    "verdict": "PASS",
+    "estimate": 1.0127579737335837,
+    "ci": [
+     0.6831697152232471,
+     1.3578029333501107
+    ],
+    "n": 40,
+    "notes": "rho(|b|,drift)=0.596, rho(mse,drift)=-0.417; pass if CI above 0"
+   },
+   {
+    "scope": "s1/(b)",
+    "verdict": "FAIL",
+    "estimate": -0.14063658298134024,
+    "ci": [
+     -0.19037131334831486,
+     -0.0829575570754033
+    ],
+    "n": 40,
+    "notes": "paired by seed over 4 runs; same checkpoint picked in 22% of cases; capped rule fired"
+   },
+   {
+    "scope": "s2/(a)",
+    "verdict": "PASS",
+    "estimate": 0.39624765478424023,
+    "ci": [
+     0.10732612781954887,
+     0.7748510471936636
+    ],
+    "n": 40,
+    "notes": "rho(|b|,drift)=0.683, rho(mse,drift)=0.287; pass if CI above 0"
+   },
+   {
+    "scope": "s2/(b)",
+    "verdict": "FAIL",
+    "estimate": -0.1579466092426791,
+    "ci": [
+     -0.2411559655060458,
+     -0.06899731907002166
+    ],
+    "n": 40,
+    "notes": "paired by seed over 4 runs; same checkpoint picked in 15% of cases; capped rule fired"
+   },
+   {
+    "scope": "s3/(a)",
+    "verdict": "FAIL",
+    "estimate": -0.45365853658536587,
+    "ci": [
+     -0.7081609627679578,
+     -0.2256282880549215
+    ],
+    "n": 40,
+    "notes": "rho(|b|,drift)=0.253, rho(mse,drift)=0.706; pass if CI above 0"
+   },
+   {
+    "scope": "s3/(b)",
+    "verdict": "FAIL",
+    "estimate": -1.7475,
+    "ci": [
+     -2.9113125,
+     -0.7437500000000002
+    ],
+    "n": 40,
+    "notes": "paired by seed over 4 runs; same checkpoint picked in 10% of cases; capped rule not fired"
+   }
+  ]
+ }
+}
