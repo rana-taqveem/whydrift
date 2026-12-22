@@ -1,0 +1,5 @@
+{
+  "device_kind": "NVIDIA L4",
+  "platform": "gpu",
+  "jax": "0.12.1"
+}

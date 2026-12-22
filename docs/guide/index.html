@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whydrift explained from zero</title>
+<meta name="claude:search" content="A step-by-step teaching guide to a deep-learning research project on why neural-network physics simulators drift over long rollouts. It builds the physics (with the basis of every equation), numerical integration, models, training, statistics, results, code tour and viva questions from scratch, with two interactive demos of bias versus noise and of Euler, RK4 and leapfrog integrators. Reads like an illustrated textbook chapter or a study guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--paper:light-dark(#f4fbfd,#0b2f3d);--ink:light-dark(#06222e,#e3f3f8);
+--muted:light-dark(#3f5d69,#9cc0cc);--line:light-dark(#b9d9e3,#1d4a5a);--accent:#ff2e7e;--accent-ink:light-dark(#c4004f,#ff6fa3);
+--band:light-dark(rgba(6,34,46,.10),rgba(227,243,248,.12));--pass:light-dark(#0b7a52,#4fd6a0);--fail:light-dark(#b3261e,#ff8a80);--inc:light-dark(#8a5a00,#f0c060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.2vw,54px);letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.6vw,40px);margin-top:.2em}
+h3{font-size:21px;margin-top:1.6em}
+p,li{max-width:72ch}
+a{color:var(--accent-ink)}
+code{font:14px/1.4 "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere;background:var(--band);padding:1px 4px;border-radius:4px}
+pre{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 1.2em}
+pre code{background:none;padding:0;font-size:13.5px}
+.copy{display:block;margin:0 0 4px auto;font:600 13px Inter,sans-serif;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+section:nth-of-type(even){background:var(--paper)}
+nav.toc{position:relative;z-index:5;background:var(--ink);color:var(--bg)}
+nav.toc .scroll{display:flex;gap:4px;padding:8px 20px;max-width:1240px;margin:0 auto;white-space:nowrap}
+nav.toc a{color:var(--bg);text-decoration:none;padding:8px 10px;border-radius:8px;font-size:14px;font-weight:600;flex:none}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--accent);color:#fff;outline:none}
+@media(min-width:900px){nav.toc{position:sticky;top:0}}
+.hero{padding:44px 0 36px;background:var(--bg)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:36px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+.lede{font-size:19px;color:var(--ink)}
+.kicker{color:var(--muted);font-weight:600;margin-bottom:10px}
+.demo{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.demo canvas{width:100%;display:block}
+#walk{height:300px}
+.ctrl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;margin:8px 0}
+.ctrl label{font-weight:600;font-size:14px}.ctrl output{font:13px "JetBrains Mono",monospace;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.read{font-size:15px;color:var(--muted);min-height:3.2em;margin:.6em 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:6px}
+.sw{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+section:nth-of-type(even) .card{background:var(--paper)}
+section:nth-of-type(odd) .card{background:var(--paper)}
+.card h3{margin-top:0}
+.big{font:600 clamp(30px,4vw,44px)/1 "Space Grotesk",sans-serif;color:var(--accent-ink)}
+.note{border-left:4px solid var(--accent);padding:10px 16px;background:var(--band);border-radius:0 10px 10px 0;max-width:80ch;margin:1.2em 0}
+.kid{border-left-color:var(--pass)}
+.kid b:first-child{color:var(--pass)}
+figure{margin:1.4em 0;background:#fff;border-radius:12px;padding:12px;border:1px solid var(--line);max-width:980px}
+figure img{width:100%;height:auto;display:block}
+figcaption{color:#3f5d69;font-size:14px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:1em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:600}
+.num td:not(:first-child),.num th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.PASS{color:var(--pass);font-weight:700}.FAIL{color:var(--fail);font-weight:700}.INC{color:var(--inc);font-weight:700}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding-left:46px;margin:0 0 16px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:600 15px "Space Grotesk",sans-serif}
+.ladder{display:grid;gap:8px;margin:1.2em 0}
+.rung{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:center;padding:10px 14px;border-radius:10px;background:var(--band)}
+.rung b{font:600 20px "Space Grotesk",sans-serif}
+.bars{display:grid;gap:6px;margin:1em 0;max-width:760px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.bar span.f{height:16px;border-radius:4px;background:var(--ink)}
+.bar span.f.hi{background:var(--accent)}
+.bar em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.seg button{font:600 14px Inter,sans-serif;padding:8px 14px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.int-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}
+@media(max-width:700px){.int-grid{grid-template-columns:minmax(0,1fr)}}
+#phase{height:260px}#energy{height:260px}
+details.qa{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--bg)}
+details.qa summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;min-height:44px}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::before{content:"+";display:inline-block;width:1.4em;color:var(--accent-ink);font-weight:700}
+details.qa[open] summary::before{content:"−"}
+details.qa div{padding:0 18px 14px 40px}
+.qa-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 18px}
+.qa-tools button{font:600 14px Inter,sans-serif;padding:8px 14px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+dl.gl{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:8px 20px}
+dl.gl dt{font-weight:600}dl.gl dd{margin:0}
+@media(max-width:600px){dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:10px}}
+.basis{border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:0 12px 12px 0;padding:12px 18px 4px;margin:1.1em 0 1.4em;background:var(--band);max-width:900px;font-size:15.5px}
+.basis h4{font:600 16px "Space Grotesk",Inter,sans-serif;margin:0 0 .4em}
+.basis h4::before{content:"Basis · ";color:var(--accent-ink)}
+.basis p{margin:.3em 0}.basis ul{margin:.2em 0 .5em;padding-left:1.2em}
+.chain{display:grid;gap:14px;margin:1.2em 0}
+.chain .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chain .lab{font-weight:600;width:100%;color:var(--muted);font-size:14px}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.arrow{color:var(--accent-ink);font-weight:700}
+footer{padding:30px 0 60px;color:var(--muted);font-size:14px}
+.katex{font-size:1.05em}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.ctrl{grid-template-columns:5.5em minmax(0,1fr) 6.5em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero">
+<div class="wrap hero-grid">
+  <div>
+    <div class="kicker">AI651 · LUMS · Fall 2026 · the whydrift project, explained from zero</div>
+    <h1>Small mistakes with a direction add up. Random ones mostly cancel.</h1>
+    <p class="lede">That one sentence is the whole project. A neural network that imitates physics makes a tiny energy mistake at every step. If the mistake usually points the same way (a <b>bias</b>), it piles up step after step and the simulation drifts. We showed that this bias, measured from a <b>single step</b>, predicts 1,000-step drift better than ordinary accuracy does, on all three systems we tested.</p>
+    <p>Play with the demo on the right. Then read the chapters in order. By the end you can explain every choice in the project and answer the viva questions in chapter 14.</p>
+  </div>
+  <div class="demo" aria-label="Interactive demo: bias versus noise">
+    <canvas id="walk" role="img" aria-label="Twelve simulated runs of accumulated energy error, with the n times b line in pink and the pure-noise band in grey"></canvas>
+    <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>n · b (bias adds up)</span><span><i class="sw" style="background:var(--band);height:10px"></i>±√n · s (noise alone, one spread)</span><span><i class="sw" style="background:var(--ink);opacity:.4"></i>12 runs</span></div>
+    <div class="ctrl"><label for="b-slider">Bias b</label><input id="b-slider" type="range" min="0" max="10" step="0.1" value="2"><output id="b-val"></output></div>
+    <div class="ctrl"><label for="s-slider">Spread s</label><input id="s-slider" type="range" min="0" max="100" step="1" value="30"><output id="s-val"></output></div>
+    <div class="ctrl"><label for="n-slider">Steps n</label><input id="n-slider" type="range" min="50" max="5000" step="50" value="1000"><output id="n-val"></output></div>
+    <p class="read" id="walk-read"></p>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Chapters"><div class="scroll">
+<a href="#story">1 Story</a><a href="#physics">2 Physics</a><a href="#sims">3 Simulating</a><a href="#learned">4 Learned simulators</a><a href="#idea">5 The idea</a><a href="#hyp">6 Hypotheses</a><a href="#models">7 Models</a><a href="#train">8 Training</a><a href="#eval">9 Measuring</a><a href="#grid">10 Experiments</a><a href="#results">11 Results</a><a href="#code">12 Code tour</a><a href="#work">13 Work done</a><a href="#viva">14 Viva</a><a href="#equations">15 Equations</a><a href="#glossary">16 Glossary</a>
+</div></nav>
+
+<!-- ================================================================ 1 -->
+<section id="story"><div class="wrap">
+<h2>1. The whole story in two minutes</h2>
+<ol class="steps">
+<li><b>The world.</b> People want neural networks that imitate physics (planets, molecules, weather, robots) because a trained network can be much faster than a traditional physics solver.</li>
+<li><b>The catch.</b> These networks are trained to predict <i>one</i> small step ahead. To simulate a long time, you feed each prediction back in as the next input, hundreds of times. This is called a <b>rollout</b>. Tiny errors compound, and the simulation <b>drifts</b>: energy slowly creeps up or down, and the motion falls out of sync with reality.</li>
+<li><b>What people already knew.</b> Many tricks reduce drift: building physics into the network (Hamiltonian neural networks), training on several steps at once, adding noise, using special integrators. Papers show <i>which</i> trick helps. Few explain <i>why</i> drift happens at all.</li>
+<li><b>Our question.</b> Why do learned simulators drift? We are not inventing a new fix. The explanation is the deliverable.</li>
+<li><b>Our main idea (H5).</b> Split each step's energy error into a systematic part, the average <b>b</b> (the bias), and a random part with spread <b>s</b>. Over n steps the bias grows like n·b, the random part only like √n·s. So after enough steps, bias wins. If that is true, b, measured from one step with no rollout, should predict long-run drift better than one-step accuracy.</li>
+<li><b>How we tested it.</b> Three physics systems where we know the exact answer (a spring, a pendulum, a chain of 8 masses). Seven kinds of neural networks, from pure black box to physics-heavy. Two integrators, four step sizes, two training tricks. 73 configurations × 10 random seeds = 730 trained models, each rolled out 1,000 steps from 100 starting points. Pass/fail rules for five hypotheses were written and frozen in code <b>before</b> we looked at any main result.</li>
+<li><b>What we found.</b> The bias b predicts drift better than one-step error on all three systems (<span class="PASS">H5a PASS</span>). Energy structure matters only when a system has more than one moving part (<span class="PASS">H2b PASS</span>). Five other pre-registered claims failed, and each failure taught us something: for example, choosing checkpoints by b does not help, and conserving energy does not guarantee a correct trajectory.</li>
+</ol>
+<div class="cols">
+  <div class="card"><div class="big">730</div><p>trained models (73 configurations × 10 seeds), every one evaluated</p></div>
+  <div class="card"><div class="big">0.94 · 0.92 · 0.79</div><p>Spearman ρ between |b| and drift on S1, S2, S3. One-step MSE gets only 0.53 · 0.61 · 0.73</p></div>
+  <div class="card"><div class="big">5.7×</div><p>more drift on the chain when the network learns a raw force instead of an energy (H2b)</p></div>
+  <div class="card"><div class="big">2 of 7</div><p>pre-registered tests passed. Negative results are reported, not hidden</p></div>
+</div>
+<div class="note kid"><b>Like you're 10:</b> Imagine walking in the dark taking 1,000 steps toward a door. If every step wobbles randomly left or right, you end up roughly near the door, because the wobbles cancel. But if one leg is a tiny bit shorter, every step curves slightly left, and after 1,000 steps you're in the wrong room. The short leg is the bias. Our project says: measure the leg length (one step), and you can predict where you'll end up, without walking all 1,000 steps.</div>
+</div></section>
+
+<!-- ================================================================ 2 -->
+<section id="physics"><div class="wrap">
+<h2>2. All the physics you need, from scratch</h2>
+<p>You need about ten physics ideas. Each builds on the one before.</p>
+<p>Each equation has a short <b>Basis</b> note under it: which law, definition or assumption it rests on, what each symbol means, and where the project uses it. Chapter 15 lists them all on one page.</p>
+
+<h3>2.1 State: where it is and how it moves</h3>
+<p>To know everything about a simple moving object right now, you need two numbers: its <b>position</b> \(q\) (where it is) and its <b>momentum</b> \(p\) (how much "oomph" its motion has, mass × velocity). Together they make the <b>state</b> \(x=(q,p)\). In this project every mass is 1, so momentum equals velocity: \(p=\dot q\) (the dot means "rate of change over time").</p>
+<div class="basis"><h4>\(p=\dot q\)</h4><p><b>Based on:</b> the definition of momentum, \(p=mv\), plus our choice of units \(m=1\). A definition, not an approximation.</p><p><b>Terms:</b></p><ul><li>\(q\): position</li><li>\(p\): momentum</li><li>\(\dot q\): velocity, the rate of change of position</li><li>\(m\): mass, set to 1 everywhere</li></ul><p><b>Used for:</b> the first equation of motion. M2, M2-s, M3-s and G3 hard-code it; M1 has to learn it.</p></div>
+<p>If you know the state now and the rules of motion, you can compute the state at any future time. That's what a simulator does.</p>
+
+<h3>2.2 Force, acceleration, Newton</h3>
+<p>A <b>force</b> pushes or pulls. Newton's second law: force = mass × acceleration. With mass 1, the force <i>is</i> the acceleration: \(\dot p = F(q)\). So the full rule of motion is two equations: position changes by velocity, \(\dot q = p\), and velocity changes by the force, \(\dot p = F\). Physicists call the pair a <b>vector field</b>: at every state it gives an arrow saying where the state goes next.</p>
+<div class="basis"><h4>\(\dot p=F\), \(\dot q=p\)</h4><p><b>Based on:</b> Newton's second law in its original form, force = rate of change of momentum (\(F=ma\) when mass is constant).</p><p><b>Terms:</b></p><ul><li>\(F\): the force acting on the mass</li><li>\(\dot p\): rate of change of momentum (= acceleration, since \(m=1\))</li><li>\(\dot x=f(x)=(p,F)\): the vector field, the arrow at each state</li></ul><p><b>Used for:</b> every continuous-time model (M1 to G3) is a learned version of \(f\); an integrator turns it into a step.</p></div>
+
+<h3>2.3 Energy, and why it is conserved</h3>
+<p>Energy comes in two kinds. <b>Kinetic</b> energy is energy of motion, \(\tfrac12p^2\). <b>Potential</b> energy \(V(q)\) is stored energy that depends on position, like a stretched spring or a raised weight. The total is \(E = \tfrac12 p^2 + V(q)\).</p>
+<p>In a system with no friction, total energy never changes. It only moves back and forth between kinetic and potential: a swinging pendulum is fast and low (kinetic) at the bottom, slow and high (potential) at the top. This is <b>energy conservation</b>, and it is our ruler. If a simulation's energy changes, the simulation is wrong, and we can measure <i>how</i> wrong without even knowing the true trajectory.</p>
+<div class="basis"><h4>\(E=\tfrac12p^2+V(q)\)</h4><p><b>Based on:</b> the school formula for kinetic energy, \(\tfrac12mv^2\) (written with \(p\): \(p^2/2m\)), plus potential energy. Conservation is a law of frictionless (conservative) systems: the true motion keeps \(E\) constant.</p><p><b>Terms:</b></p><ul><li>\(\tfrac12p^2\): kinetic energy, energy of motion</li><li>\(V(q)\): potential energy, energy stored by position</li><li>\(E\): total energy, constant along the true motion</li></ul><p><b>Used for:</b> the ruler for the whole project. Drift and b always use this true formula (<code>System.energy</code>), never a learned energy.</p></div>
+<div class="note kid"><b>Like you're 10:</b> Energy is pocket money that can sit in two pockets (moving and stored). It can move between pockets but the total never changes. If your simulated kid suddenly has more money than they started with, someone cheated.</div>
+
+<h3>2.4 Force from a potential (conservative forces)</h3>
+<p>The force is the downhill slope of the potential: \(F(q) = -\,dV/dq\). Picture a ball on a hilly landscape \(V\); it is pushed downhill. A force that can be written this way is called <b>conservative</b>, and only conservative forces conserve energy. This matters a lot later: a network that learns \(V\) and takes its slope <i>always</i> gives a conservative force. A network that learns the force directly might not.</p>
+<div class="basis"><h4>\(F=-dV/dq\)</h4><p><b>Based on:</b> the definition of potential energy as stored work: the force points downhill on the energy landscape, and its strength is the slope.</p><p><b>Terms:</b></p><ul><li>\(V\): potential energy landscape</li><li>\(dV/dq\): its slope at position \(q\)</li><li>minus sign: the force pushes toward lower \(V\)</li></ul><p><b>Used for:</b> M3-s and G3 learn \(V_\theta\) and get the force as its slope by automatic differentiation, which makes them conservative by construction.</p></div>
+
+<h3>2.5 The Hamiltonian: the energy function that drives everything</h3>
+<p>The <b>Hamiltonian</b> \(H(q,p)\) is just the total energy written as a function of the state. Hamilton discovered that the whole motion follows from this one function:</p>
+\[\dot q = \frac{\partial H}{\partial p}, \qquad \dot p = -\frac{\partial H}{\partial q}\]
+<p>Check it with \(H=\tfrac12p^2+V(q)\): \(\partial H/\partial p = p\) (position changes by velocity) and \(-\partial H/\partial q = -V'(q) = F\) (the force). The compact form is \(\dot x = J\,\nabla H(x)\), where \(J\) is the matrix that swaps the two halves and flips one sign. Because of that swap, the motion always moves <i>along</i> the contour lines of \(H\), never across them. That is why energy is conserved.</p>
+<div class="basis"><h4>Hamilton's equations, \(\dot x=J\nabla H\)</h4><p><b>Based on:</b> Hamiltonian mechanics (W. R. Hamilton, 1833): Newton's laws rewritten so that a single energy function \(H\) generates the motion. For \(H=\tfrac12p^2+V\) they give back \(\dot q=p\) and \(\dot p=-V'\).</p><p><b>Terms:</b></p><ul><li>\(H(q,p)\): total energy as a function of the state</li><li>\(\partial H/\partial p,\ \partial H/\partial q\): how \(H\) changes with momentum and with position</li><li>\(\nabla H\): both of those stacked</li><li>\(J=\begin{pmatrix}0&I\\-I&0\end{pmatrix}\): swaps the two halves and flips a sign, which turns the uphill direction of \(H\) into a sideways one, along its contour lines</li></ul><p><b>Used for:</b> M3 is exactly this with a learned \(H_\theta\). It conserves \(H_\theta\), not the true \(E\).</p></div>
+<p>This is the trick behind a <b>Hamiltonian neural network</b> (HNN): learn one number, \(H_\theta\), and get the motion from its derivatives. The learned motion then conserves the learned energy exactly.</p>
+
+<h3>2.6 Phase space: drawing a state as a dot</h3>
+<p>Plot position on the x-axis and momentum on the y-axis. The state is a single dot, and as time runs the dot traces a path. For a spring, the path is a circle; each energy gives one circle. A correct simulation stays on its circle. <b>Energy drift</b> means the dot spirals onto a bigger or smaller circle. <b>Phase drift</b> means the dot stays on the right circle but is at the wrong point around it (running early or late). These are two different errors, and you will see both in the results.</p>
+<div class="basis"><h4>the spring's circle \(\tfrac12(q^2+p^2)=E\)</h4><p><b>Based on:</b> energy conservation applied to the spring: fixed \(E\) means the state stays on a circle of radius \(\sqrt{2E}\).</p><p><b>Terms:</b></p><ul><li>radius of the circle: set by the energy</li><li>angle around the circle: the phase</li></ul><p><b>Used for:</b> telling energy drift (wrong circle) apart from phase drift (right circle, wrong angle).</p></div>
+
+<h3>2.7 Degrees of freedom and separable systems</h3>
+<p>A <b>degree of freedom</b> (DOF) is one independent way to move. A spring or a pendulum has one. A chain of 8 masses has 8 (16 numbers in the state: 8 positions, 8 momenta). A Hamiltonian is <b>separable</b> when it splits into a part that depends only on momentum and a part that depends only on position, \(H = \tfrac12\|p\|^2 + V(q)\). Separable systems allow a special, very stable integrator (leapfrog, chapter 3).</p>
+<p>A key fact for H2b: <b>with one DOF, every force \(g(q)\) is the slope of some potential</b> (just integrate it). So with one DOF, "learn a force" and "learn an energy" are the same thing. With several DOFs, a force field can swirl (picture water going down a drain), and a swirling force is not the slope of any landscape. It is non-conservative, and it can create or destroy energy. Mathematically: a force comes from a potential exactly when its Jacobian matrix \(\partial F_i/\partial q_j\) is symmetric.</p>
+<div class="basis"><h4>\(J_{ij}=\partial F_i/\partial q_j\) symmetric ⇔ conservative</h4><p><b>Based on:</b> vector calculus: a force is the slope of some potential exactly when its Jacobian is symmetric (Schwarz's theorem and the Poincaré lemma). With one coordinate every force qualifies.</p><p><b>Terms:</b></p><ul><li>\(J_{ij}\): how much force component \(i\) changes when position \(j\) moves</li><li>symmetric: \(J_{ij}=J_{ji}\), no swirl</li><li>\(\|J-J^\top\|_F/\|J\|_F\): how far from symmetric, 0 = perfectly conservative</li></ul><p><b>Used for:</b> the reason for H2b, and diagnostic D2 on S3.</p></div>
+
+<h3>2.8 Our three systems</h3>
+<figure><img src="figures/rep_fig1_systems.png" alt="Sketches, equations and sample trajectories of the mass-spring, pendulum and FPUT chain" loading="lazy"><figcaption>The three systems (report Fig. A1). Bottom: real training trajectories. Spring and pendulum in the phase plane; the chain as 8 positions over time.</figcaption></figure>
+<div class="cols">
+<div class="card"><h3>S1 mass–spring</h3><p>\(\dot q=p,\ \dot p=-q\). \(E=\tfrac12p^2+\tfrac12q^2\). The simplest possible oscillator, solvable on paper. Phase path: a perfect circle. Our sanity check: we know the exact answer in closed form.</p></div>
+<div class="card"><h3>S2 pendulum</h3><p>\(\dot q=p,\ \dot p=-\sin q\). \(E=\tfrac12p^2+(1-\cos q)\). Nonlinear: big swings are slower than small ones. At \(E=2\) the pendulum just reaches the top; that boundary is the <b>separatrix</b>, between swinging and spinning over the top. We train on \(E\in[0.1,1.6]\) and test out of range on \([1.7,1.95]\), close to the separatrix.</p></div>
+<div class="card"><h3>S3 β-FPUT chain</h3><p>8 unit masses in a line joined by 9 springs, ends fixed to walls. Each spring has energy \(V(r)=\tfrac12r^2+\tfrac14r^4\) where \(r\) is its stretch. The quartic term (β = 1) makes the springs stiffer when stretched hard. Named after Fermi, Pasta, Ulam and Tsingou (1955), a famous early computer experiment. 16 numbers in the state, energy \(E\in[0.5,4.0]\). This is the only system with more than one DOF, so it is where H2b can bite.</p></div>
+</div>
+<div class="basis"><h4>each system's equations</h4><p><b>Based on:</b> S1: Hooke's law, a spring pulls back in proportion to stretch (\(F=-q\), \(V=\tfrac12q^2\)). S2: pendulum geometry, the bob's height is \(1-\cos q\) (with mass, gravity and length 1), so \(\dot p=-\sin q\). S3: the Fermi–Pasta–Ulam–Tsingou model (1955), springs with an extra quartic term, ends fixed to walls.</p><p><b>Terms:</b></p><ul><li>S2 \(q\): angle from straight down; \(E=2\) (the separatrix) is the energy of balancing at the top, \(1-\cos\pi\)</li><li>S3 \(r_j=q_{j+1}-q_j\): stretch of bond \(j\); 9 bonds with \(q_0=q_9=0\)</li><li>S3 \(V(r)=\tfrac12r^2+\tfrac{\beta}{4}r^4\), \(\beta=1\): each spring's energy, stiffer when stretched hard</li><li>S3 force on mass \(i\): \(\dot p_i=V'(r_i)-V'(r_{i-1})\), the pull of its right bond minus its left bond</li></ul><p><b>Used for:</b> generating the reference data and the B0 oracle. G3 copies the S3 bond structure with a learned \(V_\theta\).</p></div>
+<p><b>Why β-FPUT and not α-FPUT?</b> The α version has a cubic term, which lets high-energy trajectories escape over an energy barrier and blow up. Those blow-ups have nothing to do with learning, so they would pollute the study. β has no such escape and matches our proposal and mid-report.</p>
+<p><b>Chaos note.</b> The chain is weakly chaotic: two almost identical starts slowly separate. That's why we never make claims about chaotic long-run statistics, and why S3 trajectory metrics are harder.</p>
+</div></section>
+
+<!-- ================================================================ 3 -->
+<section id="sims"><div class="wrap">
+<h2>3. How a computer simulates motion: integrators</h2>
+<p>The equations say how fast the state changes <i>right now</i>. A computer can't do "continuous". It jumps forward in small time steps of size \(\Delta t\). A rule for making one jump is an <b>integrator</b>. Different integrators make different kinds of mistakes, and that is half of this project.</p>
+
+<h3>3.1 The three integrators</h3>
+<div class="cols">
+<div class="card"><h3>Euler (order 1)</h3><p>Walk straight along today's arrow: \(x_{t+1}=x_t+\Delta t\,f(x_t)\). Simplest and worst. On the spring it multiplies energy by \((1+\Delta t^2)\) <i>every step</i>, a pure bias, so it spirals outward. Used only in our oracle, as a diagnostic.</p></div>
+<div class="card"><h3>RK4 (order 4)</h3><p>Runge–Kutta 4: peek at the arrow four times inside the step (start, two midpoints, end) and average them. Very accurate per step. But it is not designed to conserve energy, so a tiny one-directional loss accumulates. Works with any vector field. Our default.</p></div>
+<div class="card"><h3>Leapfrog (order 2)</h3><p>Also called velocity Verlet: half-kick momentum, drift position, half-kick again. Less accurate per step than RK4, but <b>symplectic</b>: it exactly conserves a slightly-wrong "shadow" energy, so the true energy error wobbles but stays bounded forever. Needs a separable system (force depends on position only).</p></div>
+</div>
+<p><b>"Order"</b> means how fast the error shrinks as you shrink \(\Delta t\): halve \(\Delta t\) and an order-4 method's error drops 16×, an order-2 method's 4×.</p>
+<div class="basis"><h4>the integrators</h4><p><b>Based on:</b> Taylor series (Euler keeps one term; RK4 matches four, with Simpson's-rule weights 1-2-2-1) and, for leapfrog, splitting the energy into kinetic and potential parts that can each be stepped exactly. Leapfrog's boundedness comes from symplectic geometry: it exactly conserves a nearby shadow energy \(\tilde H=H+O(\Delta t^2)\).</p><p><b>Terms:</b></p><ul><li>\(\Delta t\): step size</li><li>\(k_1..k_4\): four slope samples inside one RK4 step</li><li>\(p_{half}\): momentum after half a kick in leapfrog</li><li>order \(p\): total error shrinks like \(\Delta t^p\)</li><li>Euler on the spring: energy ×\((1+\Delta t^2)\) per step; RK4: loses about \(\Delta t^6/72\) per step; leapfrog: wobbles by about \(\Delta t^2/4\), never accumulates</li></ul><p><b>Used for:</b> RK4 for M1, M2, M3 (and M3-s in the RK4 arm); leapfrog for M2-s, M3-s, G3; Euler only in the B0 oracle. H4 compares them.</p></div>
+<pre><code># whydrift/integrators.py  (the real code)
+def _rk4(f, params, x, h):
+    k1 = f(params, x)
+    k2 = f(params, x + 0.5 * h * k1)
+    k3 = f(params, x + 0.5 * h * k2)
+    k4 = f(params, x + h * k3)
+    return x + (h / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+
+def _leapfrog(accel, params, x, h):
+    """Velocity Verlet: p_half = p + h/2 a(q); q' = q + h p_half; p' = p_half + h/2 a(q')."""
+    n = x.shape[-1] // 2
+    q, p = x[..., :n], x[..., n:]
+    p_half = p + 0.5 * h * accel(params, q)
+    q_new = q + h * p_half
+    p_new = p_half + 0.5 * h * accel(params, q_new)
+    return jnp.concatenate([q_new, p_new], axis=-1)</code></pre>
+
+<h3>3.2 Try it: the same spring, four ways</h3>
+<div class="demo">
+<div class="seg" role="group" aria-label="Integrator">
+<button type="button" data-m="euler" aria-pressed="true">Euler</button>
+<button type="button" data-m="rk4" aria-pressed="false">RK4</button>
+<button type="button" data-m="leapfrog" aria-pressed="false">Leapfrog</button>
+<button type="button" data-m="biased" aria-pressed="false">"Learned" model with a bias (RK4)</button>
+</div>
+<div class="ctrl"><label for="dt-slider">Step Δt</label><input id="dt-slider" type="range" min="5" max="40" step="5" value="10"><output id="dt-val"></output></div>
+<div class="int-grid">
+<canvas id="phase" role="img" aria-label="Phase plane path over 1,000 steps; the dashed circle is the true orbit"></canvas>
+<canvas id="energy" role="img" aria-label="Relative energy error on a log scale over 1,000 steps"></canvas>
+</div>
+<p class="read" id="int-read"></p>
+</div>
+<p>Left: the path in phase space (dashed circle = truth). Right: relative energy error on a log scale over 1,000 steps. The fourth button is a cartoon of a learned model: its field is slightly wrong in a systematic way, so it behaves like Euler in slow motion. That's the bias at work.</p>
+
+<h3>3.3 The reference ("ground truth") and the oracle</h3>
+<p>To judge a model we need the true answer. We compute it with SciPy's <b>DOP853</b> solver (an 8th-order adaptive Runge–Kutta) at an extreme tolerance of \(10^{-12}\). We reject any trajectory whose energy changes by more than \(10^{-8}\) relative; none was rejected (worst was \(2.5\times10^{-10}\)). On the spring, our reference matches the exact formula to \(10^{-10}\).</p>
+<p>The <b>B0 oracle</b> is different: it steps the <i>true</i> equations with the <i>same</i> integrator and \(\Delta t\) as a model. Any drift the oracle shows is pure integrator error, with zero learning error. Comparing a model with B0 at the same setting splits its error into "the integrator's fault" and "the network's fault".</p>
+<div class="note kid"><b>Like you're 10:</b> To know if a student's sloppy drawing tool or their shaky hand is the problem, let a perfect hand use the same tool. Whatever mess remains is the tool's fault. That perfect hand is B0.</div>
+</div></section>
+
+<!-- ================================================================ 4 -->
+<section id="learned"><div class="wrap">
+<h2>4. Learned simulators, and why this is a "Time, Space and Graphs" project</h2>
+<h3>4.1 What a learned simulator is</h3>
+<p>Instead of writing the equations, show a neural network many examples of "state now → state a moment later" and let it learn the rule. Real uses: weather forecasting (GraphCast-style models), molecular dynamics, fluid and cloth simulation (DeepMind's graph network simulators), robotics. A trained network can be orders of magnitude faster than a classical solver, and it can learn from data when you don't know the exact equations.</p>
+<h3>4.2 How it fails: compounding error</h3>
+<p>The network is trained one step ahead on <i>true</i> inputs. At test time it is fed its <i>own</i> slightly wrong outputs, 1,000 times. This is the same problem as an autoregressive language model whose early mistake derails the rest of a sentence (sometimes called exposure bias). In physics the damage shows up in two ways:</p>
+<figure><img src="figures/rep_fig3_anatomy_col.png" alt="Phase plane of M1 drifting off the energy circle while M3 stays on it; energy and phase error over time" loading="lazy"><figcaption>Energy error and phase error are different errors (report Fig. 1). M1, a black box, drifts off the circle. M3, a Hamiltonian network, stays on it with ~100× less energy drift, yet its phase error grows almost as fast.</figcaption></figure>
+<h3>4.3 How it fits the course</h3>
+<div class="cols">
+<div class="card"><h3>Time</h3><p>Rollouts are autoregressive sequence prediction. We train with multi-step unrolled loss (backpropagation through time), use continuous-time Neural ODEs (M1–M3) and study error accumulation over 1,000 steps.</p></div>
+<div class="card"><h3>Space</h3><p>The input is a physical state in space (positions, momenta). We build spatial/physical structure into models: second-order kinematics, energy landscapes, symmetry of the force Jacobian.</p></div>
+<div class="card"><h3>Graphs</h3><p>The FPUT chain is a graph: masses are nodes, springs are edges. G3 is a graph network that learns one shared edge potential \(V_\theta(r)\) used on all 9 bonds, the same weight-sharing idea as message passing. It beat every MLP on S3 with a fifth of the parameters.</p></div>
+</div>
+</div></section>
+
+<!-- ================================================================ 5 -->
+<section id="idea"><div class="wrap">
+<h2>5. The central idea: energy bias b</h2>
+<h3>5.1 Bias versus noise, with numbers</h3>
+<p>Take any trained stepper \(\Phi_\theta\) (network + integrator). For a state \(x_i\), its one-step energy error is \(\delta_i = E(\Phi_\theta(x_i)) - E(x_i)\). Across many states, \(\delta_i\) has a mean \(b\) and a standard deviation \(s\).</p>
+<p>If over \(n\) steps the errors were independent, the total error would have mean \(n\,b\) and spread \(\sqrt n\,s\) (the standard random-walk result: variances add, so the standard deviation grows with the square root). The bias term overtakes the noise term once</p>
+\[n\,b > \sqrt n\,s \iff n > (s/b)^2 .\]
+<p>With 1,000 steps, a bias only 1/30 the size of the spread already wins. That's the hero demo at the top.</p>
+<div class="basis"><h4>\(n\,b\) versus \(\sqrt n\,s\)</h4><p><b>Based on:</b> basic probability for a sum of \(n\) per-step errors: means add (giving \(nb\)); variances of independent errors add (giving a spread of \(\sqrt n s\)). The assumption is that errors are roughly independent, which is only partly true along an orbit.</p><p><b>Terms:</b></p><ul><li>\(n\): number of steps</li><li>\(b\): average per-step energy error (bias)</li><li>\(s\): spread of the per-step error</li><li>\((s/b)^2\): step count after which bias dominates</li></ul><p><b>Used for:</b> the central hypothesis H5.</p></div>
+<h3>5.2 Why b needs only one step</h3>
+<p>Normally to know a one-step error you need the true next state. But the true flow conserves energy, so \(E(\Phi^*(x)) = E(x)\). The energy error of one step is just "energy after minus energy before", using the true energy formula. No reference trajectory, no rollout.</p>
+<p>We use the <b>relative</b> form as the primary measure (it matches the relative drift metric and the proposal):</p>
+\[b_{\mathrm{rel}} = \frac1N\sum_{i=1}^N \frac{E(\Phi_\theta(x_i)) - E(x_i)}{E(x_i)}\]
+<div class="basis"><h4>\(b_{\mathrm{rel}}\)</h4><p><b>Based on:</b> energy conservation: the exact one-step map \(\Phi^*\) keeps energy, \(E(\Phi^*(x))=E(x)\), so the energy error of a model step is simply energy after minus energy before. Defined in the proposal; locked in DECISIONS.md §4.</p><p><b>Terms:</b></p><ul><li>\(x_i\): a state from the data (10,000 validation states for \(b_{val}\); test states for H5a)</li><li>\(\Phi_\theta\): one step of model + integrator</li><li>\(E\): the true energy</li><li>dividing by \(E(x_i)\): makes it relative, like the drift metric</li><li>\(N\): number of states averaged</li><li>rule of thumb: drift after \(n\) steps ≈ \(n\,|b_{\mathrm{rel}}|\), the dotted line in the H5a figure</li></ul><p><b>Used for:</b> H5a (does it predict drift?) and H5b (does it pick checkpoints?).</p></div>
+<pre><code># whydrift/eval/bias.py
+def energy_bias(system, stepper, x, bins=None) -> dict:
+    e0 = system.energy(x)                 # TRUE energy, never a learned one
+    e1 = system.energy(stepper(x))        # energy after one model step
+    delta = e1 - e0
+    ...
+    out = dict(b=mean(d), s=std(d), b_rel=mean(d / e0), s_rel=std(d / e0), ...)</code></pre>
+<h3>5.3 What success would mean</h3>
+<ul>
+<li>b predicts 1,000-step drift better than one-step MSE (H5a).</li>
+<li>Choosing the checkpoint with the smallest |b| gives a more stable model (H5b).</li>
+</ul>
+<div class="note"><b>Golden rule:</b> drift and b are always measured with the system's true energy <code>System.energy</code>, never with the network's own learned energy. Otherwise a model could grade its own homework.</div>
+</div></section>
+
+<!-- ================================================================ 6 -->
+<section id="hyp"><div class="wrap">
+<h2>6. The five hypotheses, in plain words</h2>
+<p>Each hypothesis has a pass rule fixed on 20 Dec 2026, before any main-run result, written into <code>whydrift/analysis/hypotheses.py</code> and tagged <code>rules-frozen</code> in git. Verdicts are PASS, FAIL or INCONCLUSIVE. FAIL means the pre-registered evidence wasn't met, not that the opposite was proved.</p>
+<table class="stack">
+<thead><tr><th>ID</th><th>Question</th><th>Pass rule (short)</th><th>Why we asked</th></tr></thead>
+<tbody>
+<tr><td><b>H1</b></td><td>Does one-step accuracy fail to predict long-run stability?</td><td>Within each model class: CI upper bound of |ρ|(one-step MSE, VPT) &lt; 0.5 in ≥ 2 of 3 systems</td><td>If accuracy predicted stability, there'd be nothing to explain.</td></tr>
+<tr><td><b>H2a</b></td><td>How much of the HNN's gain comes from just modelling acceleration?</td><td>Gap closure r = (e<sub>M1</sub> − e<sub>M2</sub>)/(e<sub>M1</sub> − e<sub>M3</sub>), CI above 0.5</td><td>Replicates Gruver et al. (2022), who claimed acceleration, not energy, is what helps.</td></tr>
+<tr><td><b>H2b</b></td><td>Does energy structure only matter with more than one DOF?</td><td>No M2-s vs M3-s drift gap on S1/S2; on S3, M2-s drifts more (paired CI &gt; 0)</td><td>Our own new test. Physics (2.7) predicts it.</td></tr>
+<tr><td><b>H3</b></td><td>Do multi-step loss and noise help black boxes more than physics models?</td><td>K = 5 VPT gain larger for M1 and B1 than M3; noise σ = 0.01 recovers ≥ ½ of the K = 5 gain</td><td>These are the standard practical fixes; does structure make them unnecessary?</td></tr>
+<tr><td><b>H4</b></td><td>Does leapfrog keep energy bounded, and when does integrator error take over?</td><td>Leapfrog drift trend bounded at every Δt for separable energy models AND RK4 drifts at Δt ≥ 0.2. Report Δt*.</td><td>Separates integrator error from learning error.</td></tr>
+<tr><td><b>H5</b></td><td>Does b predict drift better than MSE? Does |b|-based checkpoint choice help?</td><td>(a) CI of ρ(|b<sub>rel</sub>|, drift) − ρ(MSE, drift) above 0. (b) |b<sub>val</sub>|-chosen checkpoints give longer VPT, paired by seed</td><td>The central mechanism, and its practical use.</td></tr>
+</tbody></table>
+<p><b>The "VPT capped" rule.</b> If at least half the test starts reach the 1,000-step horizon in both arms, VPT can't tell them apart (both "perfect"). Then the comparison uses final drift instead. Pre-registered, because on the spring almost every model hits the cap.</p>
+</div></section>
+
+<!-- ================================================================ 7 -->
+<section id="models"><div class="wrap">
+<h2>7. The models: a ladder of built-in physics</h2>
+<p>Every network is a small <b>MLP</b> (multi-layer perceptron: two hidden layers with tanh activations). What changes is <i>what</i> the network outputs and how that output becomes motion. Going down the ladder, each model builds in more physics.</p>
+<div class="ladder">
+<div class="rung"><b>B1</b><span><b>Residual MLP.</b> Directly predicts the change: \(x_{t+1}=x_t+h_\theta(x_t)\). No integrator, no physics. Tied to the Δt it was trained at. The pure black box.</span></div>
+<div class="rung"><b>M1</b><span><b>Neural ODE.</b> Learns the whole vector field \(\dot x=f_\theta(x)\); RK4 turns it into a step. Continuous-time, but no physics.</span></div>
+<div class="rung"><b>M2</b><span><b>Acceleration ODE.</b> Hard-codes \(\dot q=p\) and learns only the acceleration \(\dot p=g_\theta(q,p)\). Adds second-order (Newtonian) structure. This is Gruver's point.</span></div>
+<div class="rung"><b>M3</b><span><b>HNN.</b> Learns one scalar \(H_\theta(q,p)\); the motion is \(J\nabla H_\theta\) via autodiff. Conserves its own learned energy in continuous time. RK4 only (non-separable).</span></div>
+<div class="rung"><b>M2-s</b><span><b>Separable acceleration.</b> \(\dot p = g_\theta(q)\), position only. Leapfrog allowed. Conservative on S1/S2 automatically; can be non-conservative on S3.</span></div>
+<div class="rung"><b>M3-s</b><span><b>Separable HNN.</b> \(H=\tfrac12p^2+V_\theta(q)\); force \(=-\nabla V_\theta\). Always conservative. Leapfrog allowed.</span></div>
+<div class="rung"><b>G3</b><span><b>Edge-potential graph network</b> (S3 only). \(H=\sum\tfrac12p_i^2+\sum_j V_\theta(q_{j+1}-q_j)\): one tiny shared network for all 9 springs. 1,153 parameters.</span></div>
+<div class="rung"><b>B0</b><span><b>Oracle.</b> The true equations, same integrator and Δt. Not learned. Measures integrator error alone.</span></div>
+</div>
+<figure><img src="figures/rep_fig2_pipeline_models.png" alt="Pipeline from reference data to training to rollout and scoring, and the model family diagram" loading="lazy"><figcaption>Pipeline and model families (report Fig. A2).</figcaption></figure>
+<h3>7.1 How M3 gets motion from energy (the real code)</h3>
+<pre><code># whydrift/models/m3.py
+def vector_field(self, params, x):
+    def single(state):
+        gradient = jax.grad(params)(state)      # dH/dq and dH/dp by autodiff
+        n = state.shape[-1] // 2
+        return jnp.concatenate((gradient[n:], -gradient[:n]))   # (dH/dp, -dH/dq)
+    return map_vectors(single, x, params.in_size)</code></pre>
+<div class="basis"><h4>the model equations</h4><p><b>Based on:</b> chapter 2's physics with a neural network standing in for the unknown piece: nothing (B1, M1), the force (M2, M2-s), the energy (M3), the potential (M3-s), or one shared bond potential (G3). B1 follows the ResNet idea of predicting a change; M1 is a Neural ODE (Chen et al. 2018); M3 is an HNN (Greydanus et al. 2019).</p><p><b>Terms:</b></p><ul><li>\(h_\theta\), \(f_\theta\), \(g_\theta\), \(H_\theta\), \(V_\theta\): the network's output (change, field, acceleration, energy, potential)</li><li>\(\theta\): the network weights</li><li>\(z=(x-\mu)/\sigma\): standardisation with training mean \(\mu\) and spread \(\sigma\), so every input is on a scale of about 1</li></ul><p><b>Used for:</b> the model ladder behind H2a and H2b.</p></div>
+<h3>7.2 Fair comparison: matched parameter counts</h3>
+<p>If one model had 10× more weights, any win could just be size. So every MLP is sized to a budget: <b>4,482</b> parameters on S1/S2 and <b>6,288</b> on S3 (all within 1.5%; the rule allowed ±10%). Widths are chosen automatically (<code>width: auto</code>). G3 is deliberately smaller (1,153) and its count is reported: its advantage comes from sharing, not size.</p>
+<h3>7.3 Standardisation</h3>
+<p>Inputs and outputs are scaled to mean 0, standard deviation 1 using <b>training</b> statistics only, so q and p count equally in the loss. The statistics are saved with each run and undone before computing energy.</p>
+</div></section>
+
+<!-- ================================================================ 8 -->
+<section id="train"><div class="wrap">
+<h2>8. Training</h2>
+<h3>8.1 Data</h3>
+<p>Generated, not downloaded. Per system: 500 training, 100 validation, 100 test trajectories from disjoint random seeds (no starting point is shared between splits). Training/validation trajectories cover 40 time units; test references cover 400, so every Δt up to 0.4 has its full 1,000 test steps. Stored every 0.05 time units and subsampled to each run's Δt by one shared function, <code>load_split</code>.</p>
+<h3>8.2 The K-step loss</h3>
+\[L(\theta)=\frac1K\sum_{k=1}^K\|\hat x_{t+k}-x_{t+k}\|^2,\qquad \hat x_{t+k}=\Phi_\theta(\hat x_{t+k-1}),\qquad \hat x_t=x_t+\epsilon\]
+<p>With K = 1 this is ordinary one-step training. With K = 5 or 20 the model rolls out K steps <i>during training</i> and the gradient flows back through every step and through the integrator (that's why integrators must be differentiable). The idea: let the model see its own errors. \(\epsilon\) is optional Gaussian <b>input noise</b> (σ = 0.01 of the per-dimension training std) on the start state only, a trick from graph network simulators to make a model robust to its own drift.</p>
+<div class="basis"><h4>the K-step loss \(L(\theta)\)</h4><p><b>Based on:</b> mean squared error, the standard regression loss, applied to a short unrolled rollout; gradients flow back through every step (backpropagation through time). Multi-step training follows symplectic recurrent networks (Chen et al. 2020); input noise follows graph network simulators (Sanchez-Gonzalez et al. 2020).</p><p><b>Terms:</b></p><ul><li>\(K\): steps unrolled in training (1, 5 or 20)</li><li>\(\hat x_{t+k}\): the model's prediction \(k\) steps ahead</li><li>\(x_{t+k}\): the true state from the data</li><li>\(\epsilon\sim\mathcal N(0,(\sigma\sigma_x)^2)\): optional noise on the start state, \(\sigma\in\{0,0.01\}\) in training-spread units</li><li>\(\|\cdot\|^2\): squared error in standardised units, averaged over dimensions</li></ul><p><b>Used for:</b> training every model; varying \(K\) and \(\sigma\) is H3. With \(K=1,\sigma=0\) it is the one-step MSE used in H1 and H5.</p></div>
+<pre><code># whydrift/train/losses.py
+def kstep_loss(params, model, x0, targets, dt, method, sigma_noise, state_std, key):
+    if sigma_noise:
+        x0 = x0 + sigma_noise * state_std * jax.random.normal(key, x0.shape, dtype=x0.dtype)
+    stepper = make_stepper(model, params, dt, method)
+    def body(x, target):
+        x_next = stepper(x)
+        err = jnp.mean(((x_next - target) / state_std) ** 2)
+        return x_next, err
+    _, errs = jax.lax.scan(body, x0, jnp.swapaxes(targets, 0, 1))
+    return jnp.mean(errs)</code></pre>
+<h3>8.3 Optimiser and schedule (fixed in a pilot, then frozen)</h3>
+<table class="stack"><thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead><tbody>
+<tr><td>Optimiser</td><td>Adam, lr 10⁻³, batch 256</td><td>Standard. The pilot showed it works; S3 M1's plateau was the same at lr 3×10⁻⁴, so it is a capacity limit, not the learning rate.</td></tr>
+<tr><td>Updates</td><td>20,000, no early stopping</td><td>Validation loss flattens by ~10k on S2; S3 still improves slowly to 20k. A fixed budget keeps runs comparable.</td></tr>
+<tr><td>Checkpoints</td><td>20, every 1,000 updates</td><td>H5 needs many checkpoints per run to correlate and to select.</td></tr>
+<tr><td>Seeds</td><td>10 per configuration, in one <code>vmap</code> call</td><td>Seeds are the independent replicates for all statistics. JAX trains all 10 at once.</td></tr>
+<tr><td>Precision</td><td>float64</td><td>Energy errors reach 10⁻⁵; float32 round-off (~10⁻⁷ relative, accumulating) would blur them.</td></tr>
+<tr><td>Integrator</td><td>Same in training and rollout</td><td>Changing it at test time changes the model. One deliberate mismatch cell tests this.</td></tr>
+</tbody></table>
+<h3>8.4 Why JAX + Equinox + Optax</h3>
+<p><code>vmap</code> trains 10 seeds (weights and Adam state together) as one batched program. <code>grad</code> differentiates through RK4/leapfrog and through \(H_\theta\) for HNN fields. <code>jit</code> compiles away Python overhead for these tiny models. CPU only was planned; the 11 slowest configurations went to a Colab L4 GPU in float64.</p>
+</div></section>
+
+<!-- ================================================================ 9 -->
+<section id="eval"><div class="wrap">
+<h2>9. How we measured, and how we decided</h2>
+<h3>9.1 The rollout</h3>
+<p>Every checkpoint of every seed is rolled out 1,000 steps from the same 100 test starting points (ICs, initial conditions), always under the frozen weights. Rollout error is <i>only</i> a score, never a training loss.</p>
+<h3>9.2 Metrics</h3>
+<div class="cols">
+<div class="card"><h3>VPT — valid prediction time</h3><p>The first time the standardised state error (RMS over dimensions, in training-std units) exceeds 0.25. "How long does the prediction stay useful?" Capped at the horizon (100 time units at Δt = 0.1). Median over ICs.</p></div>
+<div class="card"><h3>Energy drift</h3><p>\(|E(\hat x_t)-E(x_0)|/\max(|E(x_0)|,\varepsilon)\) with \(\varepsilon\) = 1% of the median training energy (avoids dividing by ~0). Final drift is at step 1,000. Reported as log₁₀; "1 decade" means 10×.</p></div>
+<div class="card"><h3>One-step MSE</h3><p>Mean squared error of a single step on test states, standardised. The ordinary "accuracy" number people usually report.</p></div>
+<div class="card"><h3>Drift trend</h3><p>Slope of log₁₀ drift over steps 500–1,000. Positive = still growing; ≤ 0 = bounded. Used by H4.</p></div>
+</div>
+<div class="basis"><h4>the metrics</h4><p><b>Based on:</b> standard forecast-evaluation practice: a root-mean-square error with a validity threshold (VPT), and relative energy error with the true energy. Definitions fixed in DECISIONS.md §4 before the main runs.</p><p><b>Terms:</b></p><ul><li>\(e_t=\sqrt{\tfrac1d\sum_j((\hat x_{t,j}-x_{t,j})/\sigma_j)^2}\): standardised state error at step \(t\), \(d\) = number of state numbers</li><li>VPT: \(\Delta t\) × the first step where \(e_t>0.25\), or the horizon if never</li><li>\(D_t=|E(\hat x_t)-E(x_0)|/\max(|E(x_0)|,\varepsilon)\): drift, with \(\varepsilon\) = 1% of median training energy as a guard against dividing by ~0</li><li>log₁₀ drift: a difference of 1 is a factor of 10 (\"one decade\"); 0.755 decades ≈ 5.7×</li><li>trend: least-squares slope of log₁₀ drift against time over steps 500–1,000</li><li>Δt*: smallest Δt where oracle drift ≥ 10% of the best model's</li></ul><p><b>Used for:</b> every hypothesis; the trend for H4.</p></div>
+<h3>9.3 Statistics, explained simply</h3>
+<ul>
+<li><b>An arm's value</b>: for each seed, the median over 100 ICs; then the mean over 10 seeds.</li>
+<li><b>Bootstrap CI</b>: we only have 10 seeds. To ask "how sure are we?", we resample the 10 seeds with replacement 10,000 times, recompute the number each time, and take the middle 95% of the results. That's the 95% confidence interval. We resample <b>seeds</b>, not ICs, because seeds are the independent experiments; ICs within a seed share the same network.</li>
+<li><b>Paired</b>: when two arms share seeds (same seed, different checkpoint choice), we resample the same seeds for both, which removes seed-to-seed noise.</li>
+<li><b>Spearman ρ</b>: correlation of <i>ranks</i>, from −1 to 1. We use ranks because drift spans many orders of magnitude and the relation needn't be linear; we only ask "does a bigger b mean a bigger drift?"</li>
+<li><b>Per system, never pooled</b>: each system gets its own verdict.</li>
+</ul>
+<div class="basis"><h4>the statistics</h4><p><b>Based on:</b> Spearman's rank correlation (1904) and Efron's percentile bootstrap (1979), resampling seeds because seeds are the independent experiments. Choices fixed in DECISIONS.md §5 and encoding notes E1–E10.</p><p><b>Terms:</b></p><ul><li>\(\rho\): correlation of ranks, −1 to 1</li><li>95% CI: the 2.5th–97.5th percentiles of 10,000 resampled values</li><li>paired: both quantities computed on the same resampled seeds</li><li>arm value: mean over 10 seeds of each seed's median over 100 ICs</li></ul><p><b>Used for:</b> turning numbers into PASS / FAIL / INCONCLUSIVE.</p></div>
+<h3>9.4 Pre-registration: why it matters</h3>
+<p>If you choose the test after seeing results, you can always find one that passes. We fixed the rules first, encoded them in code (with 10 mechanical "encoding notes" E1–E10 for choices the words left open), committed, and tagged <code>rules-frozen</code> (commit <code>303a735</code>). <code>git diff rules-frozen -- whydrift/analysis/hypotheses.py whydrift/analysis/stats.py</code> is empty. That's why we can report five FAILs with a straight face: they're honest.</p>
+</div></section>
+
+<!-- ================================================================ 10 -->
+<section id="grid"><div class="wrap">
+<h2>10. The experiment grid: change one thing at a time</h2>
+<p>The <b>base cell</b> is Δt = 0.1, K = 1, σ = 0, RK4 (leapfrog for separable models). Every other block changes exactly one factor from the base cell, like an ablation study.</p>
+<div class="bars" role="list" aria-label="Configurations per block">
+<div class="bar" role="listitem"><span>Base B1/M1/M2/M3</span><span class="f" style="width:66%"></span><em>12</em></div>
+<div class="bar" role="listitem"><span>Separable + G3</span><span class="f" style="width:39%"></span><em>7</em></div>
+<div class="bar" role="listitem"><span>K = 5</span><span class="f" style="width:66%"></span><em>12</em></div>
+<div class="bar" role="listitem"><span>Noise σ = 0.01</span><span class="f" style="width:66%"></span><em>12</em></div>
+<div class="bar" role="listitem"><span>K = 20</span><span class="f" style="width:33%"></span><em>6</em></div>
+<div class="bar" role="listitem"><span>Δt sweep M3-s</span><span class="f hi" style="width:100%"></span><em>18</em></div>
+<div class="bar" role="listitem"><span>M3-s RK4 Δt 0.1</span><span class="f" style="width:17%"></span><em>3</em></div>
+<div class="bar" role="listitem"><span>G3 Δt sweep</span><span class="f" style="width:17%"></span><em>3</em></div>
+</div>
+<p><b>Total: 73 configurations × 10 seeds = 730 trained models, 19,800 evaluated (seed, checkpoint) rows.</b> Evaluation-only extras (no training): the B0 oracle over {Euler, RK4, leapfrog} × 4 Δt, the mismatch cell (M3-s trained RK4, rolled out leapfrog), and S2 out-of-range testing.</p>
+<table class="stack"><thead><tr><th>Block</th><th>Feeds</th><th>Reason</th></tr></thead><tbody>
+<tr><td>Base</td><td>H1, H2a, H5</td><td>The M1 → M2 → M3 ladder at matched settings.</td></tr>
+<tr><td>Separable (leapfrog)</td><td>H2b, H4</td><td>M2-s vs M3-s is the clean "force vs energy" contrast.</td></tr>
+<tr><td>K = 5, σ = 0.01, K = 20</td><td>H3, H1/H5 pools</td><td>The two standard training remedies.</td></tr>
+<tr><td>Δt sweep, retrained at each Δt</td><td>H4</td><td>Retraining means each Δt is a fair model, not one model stretched.</td></tr>
+<tr><td>M3-s RK4 at 0.1 and G3 sweep</td><td>H4</td><td>Added before the main runs (scope only, logged): H4 needs an RK4 arm at 0.1 and names G3.</td></tr>
+</tbody></table>
+</div></section>
+
+<!-- ================================================================ 11 -->
+<section id="results"><div class="wrap">
+<h2>11. Results, hypothesis by hypothesis</h2>
+<table class="num stack"><thead><tr><th>Hypothesis</th><th>S1</th><th>S2</th><th>S3</th><th>Overall</th></tr></thead><tbody>
+<tr><td>H1 accuracy ≠ stability</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td></tr>
+<tr><td>H2a acceleration closes &gt; ½ gap</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td></tr>
+<tr><td>H2b energy needs &gt; 1 DOF</td><td class="PASS">PASS</td><td class="PASS">PASS</td><td class="PASS">PASS</td><td class="PASS">PASS</td></tr>
+<tr><td>H3 K/noise help black boxes more</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td></tr>
+<tr><td>H4 leapfrog bounded, RK4 drifts</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td></tr>
+<tr><td>H5a b predicts drift</td><td class="PASS">PASS</td><td class="PASS">PASS</td><td class="PASS">PASS</td><td class="PASS">PASS</td></tr>
+<tr><td>H5b |b| picks checkpoints</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td><td class="FAIL">FAIL</td></tr>
+</tbody></table>
+
+<h3>11.0 The base cell at a glance (log₁₀ final drift; lower is better)</h3>
+<table class="num stack"><thead><tr><th>Model</th><th>S1 drift</th><th>S1 VPT</th><th>S2 drift</th><th>S2 VPT</th><th>S3 drift</th><th>S3 VPT</th></tr></thead><tbody>
+<tr><td><i>B0 oracle</i></td><td>−4.86</td><td>100</td><td>−5.06</td><td>100</td><td>−2.68</td><td>100</td></tr>
+<tr><td>B1</td><td>−1.38</td><td>100</td><td>−1.20</td><td>78.0</td><td>−0.26</td><td>1.7</td></tr>
+<tr><td>M1</td><td>−1.04</td><td>100</td><td>−1.28</td><td>81.6</td><td>−0.08</td><td>1.7</td></tr>
+<tr><td>M2</td><td>−1.66</td><td>100</td><td>−1.47</td><td>89.4</td><td>−0.82</td><td>26.0</td></tr>
+<tr><td>M3</td><td>−3.20</td><td>100</td><td>−2.68</td><td>100</td><td>−2.04</td><td>25.4</td></tr>
+<tr><td>M2-s (LF)</td><td>−3.16</td><td>100</td><td>−2.80</td><td>100</td><td>−1.65</td><td>26.9</td></tr>
+<tr><td>M3-s (LF)</td><td><b>−3.28</b></td><td>98.1</td><td><b>−2.84</b></td><td>100</td><td>−2.40</td><td>27.4</td></tr>
+<tr><td>G3 (LF)</td><td>–</td><td>–</td><td>–</td><td>–</td><td><b>−2.62</b></td><td><b>28.8</b></td></tr>
+</tbody></table>
+<p>Reading: models whose force is conservative drift 1–2 decades (10–100×) less than B1/M1/M2 on every system, even though their one-step MSE is not better on S1/S2. On S3, B1 and M1 lose the trajectory within 1.7 time units; G3 is best on every metric with 1/5 of the parameters.</p>
+
+<h3>11.1 H5a — the bias predicts drift <span class="PASS">PASS</span></h3>
+<figure><img src="figures/rep_fig4_h5a.png" alt="Scatter plots of final drift against absolute bias (top) and against one-step MSE (bottom) for S1, S2, S3, with Spearman correlations" loading="lazy"><figcaption>Top: final drift vs |b<sub>rel</sub>|, a tight diagonal. Bottom: vs one-step MSE, a loose cloud. Dotted line: drift = 1,000·|b|, the n·b prediction. Right: ρ with CIs.</figcaption></figure>
+<table class="num stack"><thead><tr><th>System</th><th>ρ(|b|, drift)</th><th>ρ(MSE, drift)</th><th>Difference [95% CI]</th></tr></thead><tbody>
+<tr><td>S1</td><td>0.94</td><td>0.53</td><td><b>0.41</b> [0.35, 0.48]</td></tr>
+<tr><td>S2</td><td>0.92</td><td>0.61</td><td><b>0.32</b> [0.27, 0.36]</td></tr>
+<tr><td>S3</td><td>0.79</td><td>0.73</td><td><b>0.06</b> [0.04, 0.08]</td></tr>
+</tbody></table>
+<p><b>Control for training progress:</b> maybe both b and drift just shrink as training proceeds? We redid it within each checkpoint index: positive at 20/20 indices on S1 and S2, 14/20 on S3. Not an artefact.</p>
+<p><b>Diagnostic D1 (exploratory, added after verdicts, no pass rule):</b> the sign of b predicts whether energy ends up higher or lower in 72% (S1), 92% (S2), 72% (S3) of runs. The actual change is a median 0.42 / 0.90 / 0.41 of the n·b prediction: on the pendulum the bias accumulates almost linearly; on the spring and chain about half cancels along the orbit.</p>
+<figure><img src="figures/rep_fig_d1_cumulative_bias.png" alt="Signed energy change along rollouts compared with n times b" loading="lazy"><figcaption>D1: signed energy change along the rollout (solid) against n·b (dotted).</figcaption></figure>
+
+<h3>11.2 H5b — choosing checkpoints by |b| <span class="FAIL">FAIL</span></h3>
+<p>Within each run, pick the checkpoint with lowest |b<sub>val</sub>| instead of lowest validation loss (they differ in ~90% of cases). S1: −0.004 [−0.05, 0.04]; S2: −0.014 [−0.06, 0.04] (no difference, measured in drift because VPT is capped). S3: <b>−2.7 [−3.2, −2.2] time units of VPT</b>, i.e. worse. <b>Lesson:</b> b explains drift <i>across</i> very different models, but <i>within</i> one run the checkpoints differ only slightly, b on validation states is noisy, and minimising it alone trades away trajectory accuracy. b is a diagnostic, not a selection objective.</p>
+<figure><img src="figures/rep_fig6_h1_h5b.png" alt="H1 within-class correlations and H5b paired checkpoint comparisons" loading="lazy"><figcaption>(A) H1 within-class ρ. (B) H5b: one line per seed from the val-loss pick to the |b| pick.</figcaption></figure>
+
+<h3>11.3 H1 — accuracy vs stability <span class="FAIL">FAIL</span></h3>
+<p>Inside one model class (say, all M1 runs), better one-step accuracy <i>does</i> go with better stability: |ρ| CI upper bounds 0.76–0.97 on S1/S2. Only M3 on S3 passes. So the proposal's "accuracy ≠ stability" is wrong <i>within</i> a class. The disconnect appears <i>across</i> classes (an HNN and a black box with equal MSE drift very differently), which is exactly what H5a captures. H1 failing and H5a passing tell one consistent story.</p>
+
+<h3>11.4 H2a — acceleration vs energy <span class="FAIL">FAIL</span> and H2b — more than one DOF <span class="PASS">PASS</span></h3>
+<figure><img src="figures/rep_fig5_h2_col.png" alt="M1 to M2 to M3 VPT and drift, gap-closure r, and separable model drift" loading="lazy"><figcaption>(A–C) The M1 → M2 → M3 ladder and gap closure r. (D) Separable models with leapfrog.</figcaption></figure>
+<table class="num stack"><thead><tr><th>System</th><th>r on VPT</th><th>r on log drift</th></tr></thead><tbody>
+<tr><td>S1</td><td>n/a (VPT capped)</td><td>0.29 [0.07, 0.51]</td></tr>
+<tr><td>S2</td><td>0.43 [−0.84, 0.89]</td><td>0.13 [−0.13, 0.35]</td></tr>
+<tr><td>S3</td><td><b>1.02 [0.90, 1.15]</b></td><td>0.38 [0.26, 0.49]</td></tr>
+</tbody></table>
+<div class="basis"><h4>the gap closure \(r=\dfrac{e_{M1}-e_{M2}}{e_{M1}-e_{M3}}\)</h4><p><b>Based on:</b> the proposal's way of quantifying Gruver et al. (2022): the share of the HNN's improvement that modelling acceleration alone already gives.</p><p><b>Terms:</b></p><ul><li>\(e\): an error measure (VPT, or log₁₀ drift)</li><li>\(e_{M1}-e_{M3}\): the HNN's total gain over the black box</li><li>\(e_{M1}-e_{M2}\): the part M2 achieves</li><li>\(r=0\): M2 no better than M1; \(r=1\): M2 as good as M3; pass needs CI above 0.5</li></ul><p><b>Used for:</b> H2a.</p></div>
+<p><b>H2a reading:</b> on the chain, learning acceleration (M2) gives <i>all</i> of the HNN's gain in trajectory accuracy (VPT 1.7 → 26.0, M3 25.4), as Gruver et al. found. But it gives only 13–38% of the energy improvement. Acceleration fixes the trajectory, not the energy. A partial replication.</p>
+<p><b>H2b reading:</b> on S1/S2, M2-s and M3-s are indistinguishable (CIs overlap: S1 −3.16 vs −3.28; S2 −2.80 vs −2.84), exactly as the one-DOF argument predicts. On S3, M2-s drifts more by <b>0.75 [0.68, 0.82] decades = 5.7×</b>. Diagnostic D2 shows why: the learned force's Jacobian asymmetry \(\|J-J^\top\|/\|J\|\) is 1.9×10⁻² for M2-s, but 2.5×10⁻¹⁶ (round-off) for M3-s and exactly 0 for G3. The unconstrained force really is slightly swirling, and that is what drifts.</p>
+<figure><img src="figures/rep_fig_d2_jacobian.png" alt="Jacobian asymmetry of learned forces on S3 and its relation to drift" loading="lazy"><figcaption>D2: asymmetry of the learned force Jacobian on the chain.</figcaption></figure>
+
+<h3>11.5 H3 — training tricks <span class="FAIL">FAIL</span></h3>
+<p>(a) The K = 5 gain is not larger for M1 or B1 than for M3 on any system (every CI includes 0). (b) Noise doesn't recover the K = 5 gain; it makes things <i>worse</i>. Input noise σ = 0.01 cut VPT on S1/S2 to 46–78 (from 78–100) for every model and raised drift by 0.6–1.2 decades. K = 20 helps M1 a bit (S2 VPT 81.6 → 91.3; S3 1.7 → 6.7) but clears no rule. <b>Why noise hurts here (our interpretation, not a tested claim):</b> our data are perfectly clean and smooth; noise teaches the model to "correct" toward the data manifold, which on a smooth conservative system acts like a little friction/anti-friction, i.e. an energy bias. In graph-network simulators with messy, high-dimensional data it helps; here it doesn't.</p>
+<figure><img src="figures/fig4_h3_training.png" alt="VPT and drift per model and system for K=1,5,20 and noise" loading="lazy"><figcaption>H3: effect of K and noise per model (mean over 10 seeds, 95% CI).</figcaption></figure>
+
+<h3>11.6 H4 — integrators <span class="FAIL">FAIL</span> (the RK4 arm holds)</h3>
+<ul>
+<li><b>RK4 arm passes everywhere:</b> M3-s with RK4 has a positive drift trend at Δt 0.2 and 0.4 on all systems (6/6 cells), and RK4 removes energy in all 12/12 such cells, just like for the true equations.</li>
+<li><b>Leapfrog arm fails:</b> only 8 of 16 cells are "bounded". The others have tiny trends (at most 4.5×10⁻³ decades per time unit) that are still statistically above 0. Strict boundedness is a theorem for exact Hamiltonians; a learned field plus finite horizon gives small residual trends.</li>
+<li>Leapfrog drifts less than RK4 only where RK4's own error dominates (Δt 0.4 on S1/S2, Δt ≥ 0.2 on S3); there learned RK4 drift equals the B0 RK4 oracle's (S1 Δt 0.4: −1.27 vs −1.27). The integrator, not the network, sets the drift.</li>
+<li><b>Δt*</b> (smallest Δt where integrator error ≥ 10% of the best model's drift): RK4 0.2 / 0.2 / 0.1, leapfrog 0.05 on all three. Below Δt*, learning error dominates.</li>
+<li><b>Mismatch cell:</b> train with RK4, roll out with leapfrog → S3 VPT drops from 62.8 to 39.9. The integrator is part of the model; keep them matched.</li>
+<li>Hidden tail: on S3 at Δt 0.4, 8–18 of 100 ICs per seed run away under leapfrog (M3-s). The leapfrog oracle is unstable there too, so it's the integrator's step-size limit on the stiff high-energy chain.</li>
+</ul>
+<figure><img src="figures/rep_fig7b_h4_compact.png" alt="Drift at a common time against step size for M3-s, G3 and the oracle" loading="lazy"><figcaption>H4: drift at the same physical time t = 50 against Δt (filled RK4, open leapfrog).</figcaption></figure>
+
+<h3>11.7 Out of range: energy conserved, trajectory lost</h3>
+<p>On pendulum starts beyond the training energies (swings of 134–162°, near the separatrix), every model's VPT collapses from 78–100 to <b>7–11</b> time units, while drift barely moves (M3 −2.68 → −2.67). The oracle keeps VPT 100, so this is learning error. Near the separatrix the swing period depends strongly on energy, so a small dynamics error becomes a big timing error. <b>Conserving energy is not the same as being right.</b></p>
+<figure><img src="figures/rep_fig8_ood_col.png" alt="S2 out-of-range energies, VPT against energy, drift in and out of range, and an example angle trace" loading="lazy"><figcaption>S2 out of range (report Fig. 6).</figcaption></figure>
+
+<h3>11.8 So, why do learned simulators drift?</h3>
+<div class="note">Mostly through a <b>systematic per-step energy error</b>. Across models, the one-step bias ranks long-run drift better than one-step error, and its sign usually gives the direction. Learning an energy (M3, M3-s, G3) removes most of the bias in continuous time, leaving integrator and energy-fit error. On a coupled system, a learned force without a potential is non-conservative and drifts more. But energy is not trajectory: an HNN can keep its energy and lose the phase. And b is a diagnostic, not a checkpoint-selection objective.</div>
+</div></section>
+
+<!-- ================================================================ 12 -->
+<section id="code"><div class="wrap">
+<h2>12. Code tour: where everything lives</h2>
+<p>Package <code>whydrift/</code>, about 4,900 lines of Python. Built in this order: physics → integrators + oracle → models → trainer → evaluator → analysis, each with tests before the next.</p>
+<table class="stack"><thead><tr><th>Path</th><th>What it does</th><th>Key names</th></tr></thead><tbody>
+<tr><td><code>physics/systems.py</code></td><td>The three systems: true equations and true energy</td><td><code>MassSpring</code>, <code>Pendulum</code>, <code>FPUTChain(alpha=0, beta=1)</code>, <code>energy</code>, <code>true_rhs</code>, <code>true_accel</code></td></tr>
+<tr><td><code>physics/generate.py</code></td><td>DOP853 reference data, rejection, splits, <code>load_split</code></td><td><code>python -m whydrift.physics.generate --system s1</code></td></tr>
+<tr><td><code>physics/checks.py</code></td><td>Audits the data: energy error, disjoint splits</td><td><code>audit</code></td></tr>
+<tr><td><code>integrators.py</code></td><td>RK4, leapfrog, Euler; rules enforced in code (leapfrog needs separable; Euler oracle-only; B1 only at its Δt)</td><td><code>step</code>, <code>make_stepper</code>, <code>oracle_stepper</code></td></tr>
+<tr><td><code>models/</code></td><td>b1, m1, m2, m3, separable (M2s, M3s), g3; <code>base.py</code> has the MLPs and parameter matching</td><td><code>build_model(name, stats, dt)</code></td></tr>
+<tr><td><code>train/data.py, losses.py, loop.py</code></td><td>Training windows and statistics; K-step loss; vmapped 10-seed trainer writing checkpoints, <code>val_loss</code>, <code>b_val</code></td><td><code>python -m whydrift.train.loop --config cfg.yaml</code></td></tr>
+<tr><td><code>eval/rollout.py, metrics.py, bias.py</code></td><td>1,000-step rollouts; VPT, drift, trend, phase, blow-ups; energy bias b</td><td><code>vpt</code>, <code>energy_drift</code>, <code>energy_bias</code></td></tr>
+<tr><td><code>eval/evaluate.py</code></td><td>One metrics row per (seed, checkpoint) → <code>metrics_test.csv</code></td><td><code>evaluate(run_dir, split)</code></td></tr>
+<tr><td><code>eval/oracle.py</code></td><td>B0 sweep → <code>runs/B0/metrics.csv</code></td><td></td></tr>
+<tr><td><code>analysis/stats.py</code></td><td>Seed bootstrap, paired bootstrap, Spearman with CI, difference of Spearmans</td><td><code>bootstrap</code>, <code>diff_of_spearman_ci</code></td></tr>
+<tr><td><code>analysis/hypotheses.py</code></td><td>The frozen rules → <code>results/verdicts.json</code></td><td>tag <code>rules-frozen</code></td></tr>
+<tr><td><code>analysis/figures.py, extras.py</code></td><td>All figures, tables and every number in the report (as LaTeX macros)</td><td><code>report/tables/numbers.tex</code></td></tr>
+<tr><td><code>scripts/make_grid.py, run_grid.py</code></td><td>Write the 73 YAML configs; train + evaluate all, resumable</td><td><code>whydrift/train/configs/grid/</code></td></tr>
+<tr><td><code>contracts.py, common.py</code></td><td>Shared interfaces (<code>Model</code>, <code>System</code>, metric columns); not edited without a note</td><td></td></tr>
+<tr><td><code>tests/</code></td><td>327 core tests, plus 12 that need matplotlib (339 in the report)</td><td><code>.venv\Scripts\python -m pytest -q</code></td></tr>
+</tbody></table>
+<h3>12.1 One run folder</h3>
+<p>Example: <code>runs/s3_M3s_K1_n0_leapfrog-leapfrog_dt0.1_128738c5/</code> = system, model, K, noise, train-integrator–rollout-integrator, Δt, config hash. Inside:</p>
+<ul>
+<li><code>config.yaml</code> (the whole definition), <code>stats.json</code> (standardisation), <code>versions.json</code> (package versions)</li>
+<li><code>train_log.csv</code>: step, seed, train_loss, val_loss, b_val, b_val_abs, seconds</li>
+<li><code>ckpt_001000.eqx</code> … <code>ckpt_020000.eqx</code>: all 10 seeds stacked (Git LFS)</li>
+<li><code>metrics_test.csv</code> (+ <code>metrics_test_ood.csv</code> for S2, <code>metrics_test_leapfrog.csv</code> for the mismatch cell)</li>
+</ul>
+<h3>12.2 Reproduce everything</h3>
+<pre><code>.venv\Scripts\python -m pip install -e .[dev]
+.venv\Scripts\python -m whydrift.physics.generate --system s1
+.venv\Scripts\python -m whydrift.physics.checks --system s1
+.venv\Scripts\python scripts\run_grid.py
+.venv\Scripts\python -m whydrift.analysis.hypotheses --runs runs --out results/verdicts.json
+.venv\Scripts\python -m whydrift.analysis.figures
+.venv\Scripts\python -m whydrift.analysis.extras</code></pre>
+<p>The hypotheses command reproduces <code>verdicts.json</code> byte for byte. Data and checkpoints are committed through Git LFS with SHA-256 checksums.</p>
+</div></section>
+
+<!-- ================================================================ 13 -->
+<section id="work"><div class="wrap">
+<h2>13. How much work was done, and by whom</h2>
+<ol class="steps">
+<li><b>Proposal v2 (13 Nov) and mid-report (Nov 30)</b> from a NumPy prototype. Framework decided Nov 23: JAX + Equinox + Optax.</li>
+<li><b>Foundations (Rana):</b> physics systems, DOP853 data (tolerance tightened to 10⁻¹² on Nov 24), integrators, B0 oracle, M3/M3-s HNNs, contracts.</li>
+<li><b>Lock decisions (20 Dec):</b> <code>DECISIONS.md</code> merges the proposal's research claims with the README's engineering choices; relative b, β-FPUT, pass rules.</li>
+<li><b>Models and trainer</b> (Saad's lane, taken over by Sami): B1, M1, M2, M2-s, G3, parameter matching, K-step vmapped trainer, b<sub>val</sub>.</li>
+<li><b>Data + pilot:</b> all splits generated and audited, 0 rejections. Pilot fixed lr 10⁻³, batch 256, 20k updates.</li>
+<li><b>Evaluator, metrics, oracle sweep, statistics, frozen rules</b> (Sami): tagged <code>rules-frozen</code> before main runs.</li>
+<li><b>Main runs (20 Dec):</b> 62 configs on a laptop CPU (04:30–12:40), the 11 slowest (K = 5 on S2 M3 and S3, all K = 20) on a Colab NVIDIA L4 in float64, 3.2 h. All scored on CPU against the same committed data.</li>
+<li><b>Cross-checks:</b> oracle sweep matches across machines to 5×10⁻¹¹; a re-scored run to 2×10⁻¹⁵. CPU vs GPU training agree to 10⁻¹⁴ after 1,000 updates, then diverge into statistically equivalent runs (round-off grows ~10× per 1,000 updates). So GPU runs equal CPU runs in distribution, not bit for bit.</li>
+<li><b>Verdicts, figures, diagnostics D1–D3, report beta</b> (branch <code>report-beta</code>).</li>
+</ol>
+</div></section>
+
+<!-- ================================================================ 14 -->
+<section id="viva"><div class="wrap">
+<h2>14. Viva preparation: questions and answers</h2>
+<p>Try answering out loud before opening each one.</p>
+<div class="qa-tools"><button type="button" id="qa-open">Open all</button><button type="button" id="qa-close">Close all</button><span id="qa-prog" aria-live="polite"></span></div>
+
+<h3>The problem</h3>
+<details class="qa"><summary>In one sentence, what is your project?</summary><div><p>We test why neural physics simulators drift over long rollouts, and show that a systematic per-step energy error, measurable from one step, predicts 1,000-step drift better than one-step accuracy.</p></div></details>
+<details class="qa"><summary>Why does drift matter in practice?</summary><div><p>Learned simulators are used as fast surrogates (weather, molecules, robotics). They are only useful if they stay physically plausible over long horizons. A model that is accurate for one step but gains energy over 1,000 steps produces nonsense, e.g. a pendulum that ends up spinning.</p></div></details>
+<details class="qa"><summary>Isn't this already solved by HNNs and symplectic integrators?</summary><div><p>Those are remedies; papers show they reduce drift. They don't give a one-step quantity that predicts drift before a rollout, they don't separate integrator from learning error with an oracle, and they don't isolate the case where "learns acceleration" and "conserves energy" differ. That's our gap. Also, our results show remedies have limits: HNNs still lose the phase out of range.</p></div></details>
+<details class="qa"><summary>You don't propose a new method. Is that a weakness?</summary><div><p>It's the scope by design: the deliverable is an explanation. We even list "penalise b during training" as future work that we deliberately left out, so the study stays a clean test of a mechanism rather than a method paper.</p></div></details>
+
+<h3>Physics</h3>
+<details class="qa"><summary>What is a Hamiltonian, and why does an HNN conserve energy?</summary><div><p>H(q,p) is total energy as a function of the state. Hamilton's equations q̇ = ∂H/∂p, ṗ = −∂H/∂q make the state move along level sets of H (dH/dt = ∇H·J∇H = 0 because J is antisymmetric). An HNN learns H<sub>θ</sub> and uses the same equations, so in continuous time it exactly conserves H<sub>θ</sub>. It does <i>not</i> exactly conserve the true E, and the integrator adds error on top.</p></div></details>
+<details class="qa"><summary>Why does energy structure only matter with more than one degree of freedom?</summary><div><p>With one coordinate, any force g(q) is the negative derivative of V(q) = −∫g, so it is conservative automatically. With several coordinates a force field can have a curl (non-symmetric Jacobian), and then it's not the gradient of any potential and can pump energy. So M2-s and M3-s are the same function class on S1/S2 and different on S3. Our data confirmed it: no gap on S1/S2, 5.7× more drift for M2-s on S3, and a measurable Jacobian asymmetry of 1.9×10⁻².</p></div></details>
+<details class="qa"><summary>What is a symplectic integrator? Why is leapfrog bounded?</summary><div><p>A symplectic map preserves phase-space area (the symplectic form). Backward error analysis shows leapfrog exactly conserves a nearby "shadow" Hamiltonian H̃ = H + O(Δt²), so the true H only oscillates within O(Δt²) and never drifts, for exponentially long times. RK4 is not symplectic, so its small error has a sign and accumulates.</p></div></details>
+<details class="qa"><summary>Then why did leapfrog fail H4's "bounded" test?</summary><div><p>The theorem needs an exact Hamiltonian field and holds asymptotically. Our learned fields are smooth approximations, and we measured a trend over a finite window (steps 500–1,000) with very tight CIs. 8 of 16 cells showed tiny positive trends (≤ 4.5×10⁻³ decades per time unit) that are statistically above 0. The rule was strict, and we kept it strict. Practically, leapfrog still drifts far less than RK4 where integrator error matters. Explaining those residual trends (e.g. via the shadow Hamiltonian of the learned field) is future work.</p></div></details>
+<details class="qa"><summary>Why the β-FPUT chain? Why 8 masses?</summary><div><p>We needed a system with more than one DOF (for H2b) and a graph structure (for G3) that is still small, cheap and exactly simulable. β-FPUT is a classic nonlinear chain; unlike α-FPUT it has no escape over a barrier, so no blow-ups unrelated to learning. 8 masses (16-dimensional state) is big enough to be coupled and weakly chaotic, small enough for a laptop and matched MLPs of ~6k parameters.</p></div></details>
+<details class="qa"><summary>What is the separatrix and why test near it?</summary><div><p>For the pendulum, E = 2 separates swinging from rotating over the top. Near it the period grows without bound and becomes very sensitive to energy. Testing on E ∈ [1.7, 1.95], outside training's [0.1, 1.6], probes extrapolation exactly where dynamics are hardest. All models kept energy but VPT fell to 7–11.</p></div></details>
+
+<h3>Design choices</h3>
+<details class="qa"><summary>Why synthetic data instead of real data?</summary><div><p>We need the exact answer (an oracle) to separate learning error from integrator error and to measure drift without noise. Real data has measurement noise, friction and unknown equations, which would confound the mechanism. Real and dissipative data are explicitly out of scope.</p></div></details>
+<details class="qa"><summary>Why DOP853 at 10⁻¹² tolerance?</summary><div><p>The reference must be orders of magnitude better than any model. At 10⁻¹⁰, S1's 400-unit references strayed 1.05×10⁻⁸ from the exact solution; 10⁻¹² gives 10⁻¹⁰ and costs seconds. Worst energy error across all data: 2.5×10⁻¹⁰, far below the 10⁻⁸ rejection threshold.</p></div></details>
+<details class="qa"><summary>Why measure b in relative form?</summary><div><p>Drift is relative (|ΔE|/E), so a relative bias matches it, and it makes energies in different ranges comparable. The absolute b is computed alongside. Decided before the main runs (DECISIONS.md §4).</p></div></details>
+<details class="qa"><summary>Why VPT with threshold 0.25?</summary><div><p>It's a common "how long is the forecast useful" metric, fixed in the spec before any run. 0.25 in standardised units is a quarter of a typical state's spread: clearly wrong but before full saturation. Error curves saturate after failure, so raw error at step 1,000 is uninformative; VPT captures when failure happens.</p></div></details>
+<details class="qa"><summary>Why matched parameter counts?</summary><div><p>So differences come from structure, not capacity. All MLPs are within 1.5% of 4,482 (S1/S2) or 6,288 (S3). G3 is intentionally smaller (1,153) and still wins on S3, which strengthens the structure argument.</p></div></details>
+<details class="qa"><summary>Why 10 seeds and bootstrap over seeds, not ICs?</summary><div><p>Seeds are independent trainings; the 100 ICs of one seed share the same network, so they're not independent. Resampling ICs would make CIs falsely narrow. 10 seeds trained in one vmap call keeps cost low.</p></div></details>
+<details class="qa"><summary>Why Spearman and not Pearson?</summary><div><p>Drift and b span 5+ orders of magnitude and the relation needn't be linear. Spearman uses ranks, so it asks "does larger b mean larger drift?" and isn't dominated by a few extreme points.</p></div></details>
+<details class="qa"><summary>Why retrain at each Δt instead of reusing one model?</summary><div><p>A model trained at Δt = 0.1 and run at 0.4 mixes "wrong step size for this model" with "integrator error". Retraining gives the best model at each Δt, so the sweep isolates the integrator. Also B1 physically can't change Δt.</p></div></details>
+<details class="qa"><summary>Why float64?</summary><div><p>Energy errors of the best models are ~10⁻³ to 10⁻⁵ after 1,000 steps, and the best models' |b<sub>rel</sub>| per step goes down to ~10⁻⁸. float32 has ~10⁻⁷ relative precision, which would swamp b. float64 removes that confound. It cost GPU speed, which we accepted.</p></div></details>
+<details class="qa"><summary>Why fix lr/batch/updates in a pilot and freeze them?</summary><div><p>Tuning per configuration after seeing results would be a forking path. The pilot (lr 10⁻³, batch 256, 20k updates) was the only tuning; everything then used it.</p></div></details>
+<details class="qa"><summary>Why pre-register, and how can examiners verify it?</summary><div><p>To avoid choosing tests after seeing data. The rules are code in <code>analysis/hypotheses.py</code> at git tag <code>rules-frozen</code> (303a735), committed before the main runs; <code>git diff rules-frozen</code> on the rule files is empty. Encoding notes E1–E10 fix every mechanical choice. Two scope-only grid additions (no rule change) are logged in the DECISIONS changelog.</p></div></details>
+<details class="qa"><summary>What is the "VPT capped" rule and isn't switching metrics cheating?</summary><div><p>When ≥ half the ICs reach the horizon in both arms, VPT is identical by construction and can't compare. Switching to final drift was decided before the runs, applied mechanically, and reported. On S1 nearly every model hits the cap, so without the rule S1 comparisons would be vacuous.</p></div></details>
+
+<h3>Results</h3>
+<details class="qa"><summary>What's your main finding and how strong is it?</summary><div><p>|b<sub>rel</sub>| correlates with final drift at ρ = 0.94 / 0.92 / 0.79 vs 0.53 / 0.61 / 0.73 for one-step MSE. Paired differences 0.41 [0.35, 0.48], 0.32 [0.27, 0.36], 0.06 [0.04, 0.08], all above 0. It holds within each checkpoint index too (20/20, 20/20, 14/20). The sign of b predicts the energy direction in 72–92% of runs. Strongest on S1/S2; on S3 smaller but still significant.</p></div></details>
+<details class="qa"><summary>Why is the H5a effect weaker on S3?</summary><div><p>Our reading: on the chain, one-step MSE is already a good predictor (0.73), likely because errors there are dominated by large trajectory failures for black boxes; chaos and coupling also make per-step energy errors partly cancel (only ~41% of n·b accumulates). b still wins, by a smaller margin.</p></div></details>
+<details class="qa"><summary>If b predicts drift, why doesn't choosing checkpoints by |b| help (H5b)?</summary><div><p>Across models, b varies over orders of magnitude, so ranking is easy. Within one run, checkpoints differ only slightly, b on validation states is noisy, and the checkpoint with smallest |b| is often not the one with the best trajectory. Minimising b alone trades phase accuracy for energy. On S3 it cost 2.7 time units of VPT. b is a diagnostic, not an objective.</p></div></details>
+<details class="qa"><summary>H1 failed. Doesn't that contradict your story?</summary><div><p>No, it sharpens it. Within one model class, better accuracy does mean better stability. The disconnect is across classes: models with similar MSE but different structure drift very differently. That's exactly the gap b fills, so H1 FAIL + H5a PASS is one consistent picture.</p></div></details>
+<details class="qa"><summary>What did you learn about Gruver et al.'s claim (H2a)?</summary><div><p>Partly replicated. On the chain, modelling acceleration (M2) gives all of the HNN's VPT gain (r = 1.02 [0.90, 1.15]). But for energy drift it gives only 13–38% (r on drift 0.29 / 0.13 / 0.38). Acceleration fixes the trajectory; energy structure fixes the energy.</p></div></details>
+<details class="qa"><summary>Why did input noise hurt?</summary><div><p>The result is measured; the reason is our interpretation. Noise training teaches the model to pull perturbed states back toward the data. On a smooth conservative system that "pull back" acts like a small damping/anti-damping term, i.e. an energy bias, so drift rose 0.6–1.2 decades and VPT fell to 46–78 on S1/S2. Noise is designed for noisy, high-dimensional settings (graph network simulators), not clean low-dimensional ones.</p></div></details>
+<details class="qa"><summary>What is Δt* and what does it tell you?</summary><div><p>The smallest step size at which the oracle's integrator error reaches 10% of the best learned model's drift: RK4 0.2 / 0.2 / 0.1, leapfrog 0.05. Below Δt*, learning error dominates and better networks matter; above it, the integrator becomes a real share of the error. On the stiff chain RK4 integrator error matters already at 0.1.</p></div></details>
+<details class="qa"><summary>Why does the mismatch cell matter?</summary><div><p>A model trained with RK4 implicitly learns to compensate RK4's error. Rolling it out with leapfrog breaks that: on S3 VPT drops 62.8 → 39.9. So the integrator is part of the learned model, which justifies our matched-integrator rule.</p></div></details>
+<details class="qa"><summary>Does conserving energy mean the model is correct?</summary><div><p>No. Out of range on the pendulum, M3 keeps drift at −2.67 (as in range) but VPT falls to 7–11. In range, M3's phase error grows nearly as fast as M1's (Fig. 1). Energy is one invariant; the trajectory has more information than energy.</p></div></details>
+<details class="qa"><summary>Five of seven tests failed. Is the project a failure?</summary><div><p>No. A FAIL means the pre-registered evidence was not met. The central hypothesis passed on all three systems, H2b passed, and each failure is informative (within-class accuracy does track stability; noise hurts clean systems; strict boundedness doesn't hold for learned fields; b isn't a good selection objective). Reporting them is the point of pre-registration.</p></div></details>
+
+<h3>Implementation and reproducibility</h3>
+<details class="qa"><summary>How do you compute b without a reference trajectory?</summary><div><p>The exact flow conserves energy, E(Φ*(x)) = E(x). So the one-step energy error vs the exact step is E(Φ<sub>θ</sub>(x)) − E(x), computed with the true energy formula. 10,000 fixed validation states give b<sub>val</sub> during training; test states give b for H5a.</p></div></details>
+<details class="qa"><summary>How are 10 seeds trained at once?</summary><div><p><code>eqx.filter_vmap</code> over the parameter pytrees and Adam states, inside <code>jax.lax.scan</code> loops compiled with <code>filter_jit</code>. Each seed draws its own minibatches and noise. One call trains all 10.</p></div></details>
+<details class="qa"><summary>Some runs were on a GPU. Doesn't that break reproducibility?</summary><div><p>Same code commit, pinned packages, float64, same data (regenerated from fixed seeds, matching to 6×10⁻¹³). CPU and GPU agree to 10⁻¹⁴ after 1,000 updates, then round-off grows ~10×/1,000 updates, so by ~10k updates they are different but statistically equivalent runs (seed-median val loss 1.2×10⁻⁸ vs 2.3×10⁻⁸, within the seed spread 4×10⁻⁹–9×10⁻⁸). We report this openly. Evaluation and verdicts are bit-reproducible.</p></div></details>
+<details class="qa"><summary>How do you prevent test-set leakage?</summary><div><p>Disjoint seeds for train/val/test ICs; statistics from training only; checkpoint selection uses only val_loss and b<sub>val</sub>; test is used only for final scoring. Rollout error is never a loss.</p></div></details>
+<details class="qa"><summary>What are the limitations?</summary><div><p>Small MLPs; three low-dimensional conservative systems; one lr and update budget; 10 seeds (some CIs wide, e.g. H2a on S2); medians hide tails (we reported S3 leapfrog runaways separately); diagnostics D1–D3 are exploratory, added after the verdicts.</p></div></details>
+<details class="qa"><summary>What would you do next?</summary><div><p>Optional blocks (K ∈ {2, 10}, σ = 0.03, M2-s and G3 in the full Δt sweep); per-energy-bin bias near the separatrix; explain leapfrog's residual trends via the learned shadow Hamiltonian; larger graphs and dissipative systems; and test whether penalising b during training reduces drift.</p></div></details>
+</div></section>
+
+<!-- ================================================================ eq -->
+<section id="equations"><div class="wrap">
+<h2>15. Equation map: where each equation comes from and where it fits</h2>
+<p>Every formula sits on one of three chains. Read each chain left to right.</p>
+<div class="chain">
+<div class="row"><span class="lab">Chain 1 · physics to models</span><span class="chip">Newton \(\dot p=F\)</span><span class="arrow">→</span><span class="chip">energy \(E=\tfrac12p^2+V\), \(F=-V'\)</span><span class="arrow">→</span><span class="chip">Hamilton \(\dot x=J\nabla H\)</span><span class="arrow">→</span><span class="chip">learn \(H_\theta\) or \(V_\theta\): M3, M3-s, G3</span><span class="arrow">→</span><span class="chip">symmetric Jacobian: H2b</span></div>
+<div class="row"><span class="lab">Chain 2 · stepping to training</span><span class="chip">Taylor series</span><span class="arrow">→</span><span class="chip">Euler, RK4, leapfrog</span><span class="arrow">→</span><span class="chip">stepper \(\Phi_\theta\) = integrator ∘ model</span><span class="arrow">→</span><span class="chip">K-step loss \(L(\theta)\)</span><span class="arrow">→</span><span class="chip">trained checkpoints</span></div>
+<div class="row"><span class="lab">Chain 3 · one step to verdict</span><span class="chip">energy conserved by the exact step</span><span class="arrow">→</span><span class="chip">\(b_{\mathrm{rel}}\) from one step</span><span class="arrow">→</span><span class="chip">\(nb\) vs \(\sqrt n s\)</span><span class="arrow">→</span><span class="chip">measured drift, VPT</span><span class="arrow">→</span><span class="chip">Spearman \(\rho\), bootstrap CI</span><span class="arrow">→</span><span class="chip">PASS / FAIL</span></div>
+</div>
+<table class="stack"><thead><tr><th>Equation</th><th>Based on</th><th>Used for</th><th>Explained in</th></tr></thead><tbody>
+<tr><td>\(p=\dot q\)</td><td>Definition of momentum, \(m=1\)</td><td>Kinematics of every model</td><td><a href="#physics">chapter</a></td></tr>
+<tr><td>\(\dot p=F\)</td><td>Newton's second law</td><td>The vector field; M2 learns F</td><td><a href="#physics">chapter</a></td></tr>
+<tr><td>\(E=\tfrac12p^2+V(q)\)</td><td>Kinetic + potential energy; conservation law</td><td>Drift and b (true E only)</td><td><a href="#physics">chapter</a></td></tr>
+<tr><td>\(F=-V'(q)\)</td><td>Definition of potential energy</td><td>M3-s and G3 forces</td><td><a href="#physics">chapter</a></td></tr>
+<tr><td>\(\dot x=J\nabla H\)</td><td>Hamiltonian mechanics</td><td>M3</td><td><a href="#physics">chapter</a></td></tr>
+<tr><td>Symmetric Jacobian</td><td>Vector calculus (Schwarz, Poincaré)</td><td>H2b, D2</td><td><a href="#physics">chapter</a></td></tr>
+<tr><td>S1, S2, S3 equations</td><td>Hooke's law; pendulum geometry; FPUT model</td><td>Data, B0 oracle, G3</td><td><a href="#physics">chapter</a></td></tr>
+<tr><td>Euler, RK4, leapfrog</td><td>Taylor series; Simpson's rule; splitting / symplectic geometry</td><td>Every rollout; H4</td><td><a href="#sims">chapter</a></td></tr>
+<tr><td>\(nb\) vs \(\sqrt n\,s\)</td><td>Mean and variance of a sum</td><td>H5</td><td><a href="#idea">chapter</a></td></tr>
+<tr><td>\(b_{\mathrm{rel}}\)</td><td>Energy conservation of the exact step</td><td>H5a, H5b</td><td><a href="#idea">chapter</a></td></tr>
+<tr><td>Model equations</td><td>Chapter 2 physics + a network</td><td>The model ladder</td><td><a href="#models">chapter</a></td></tr>
+<tr><td>K-step loss</td><td>Mean squared error over an unrolled rollout</td><td>Training, H3</td><td><a href="#train">chapter</a></td></tr>
+<tr><td>VPT, drift, trend, Δt*</td><td>Forecast metrics; relative energy error</td><td>All hypotheses</td><td><a href="#eval">chapter</a></td></tr>
+<tr><td>Spearman \(\rho\), bootstrap CI</td><td>Rank correlation; Efron's bootstrap</td><td>All verdicts</td><td><a href="#eval">chapter</a></td></tr>
+<tr><td>Gap closure \(r\)</td><td>Share of the HNN gain (Gruver et al.)</td><td>H2a</td><td><a href="#results">chapter</a></td></tr>
+</tbody></table>
+</div></section>
+
+<!-- ================================================================ 15 -->
+<section id="glossary"><div class="wrap">
+<h2>16. Glossary</h2>
+<dl class="gl">
+<dt>State x = (q, p)</dt><dd>Positions and momenta; everything needed to predict the future.</dd>
+<dt>Momentum p</dt><dd>Mass × velocity; with unit mass, p = q̇.</dd>
+<dt>Vector field</dt><dd>The rule giving ẋ at every state; what M1–M3 learn.</dd>
+<dt>Hamiltonian H</dt><dd>Total energy as a function of state; its derivatives give the motion.</dd>
+<dt>Conservative force</dt><dd>A force that is minus the gradient of a potential; conserves energy; symmetric Jacobian.</dd>
+<dt>Separable</dt><dd>H = kinetic(p) + potential(q); allows leapfrog.</dd>
+<dt>DOF</dt><dd>Degree of freedom; one independent coordinate.</dd>
+<dt>Phase space</dt><dd>The (q, p) plane; a trajectory is a curve in it.</dd>
+<dt>Separatrix</dt><dd>Pendulum energy E = 2, the boundary between swinging and rotating.</dd>
+<dt>FPUT</dt><dd>Fermi–Pasta–Ulam–Tsingou chain; β version has a quartic spring term.</dd>
+<dt>Integrator</dt><dd>A rule for one time step: Euler, RK4, leapfrog.</dd>
+<dt>Order</dt><dd>How fast error falls as Δt shrinks (error ∝ Δt<sup>order</sup>).</dd>
+<dt>Symplectic</dt><dd>Preserves phase-space structure; energy error stays bounded.</dd>
+<dt>Shadow Hamiltonian</dt><dd>The slightly different energy that a symplectic integrator conserves exactly.</dd>
+<dt>DOP853</dt><dd>High-accuracy adaptive solver used for the reference data.</dd>
+<dt>Rollout</dt><dd>Feeding predictions back in for many steps.</dd>
+<dt>Drift</dt><dd>Relative change of true energy over a rollout.</dd>
+<dt>Phase error</dt><dd>Being at the wrong point of the right orbit.</dd>
+<dt>VPT</dt><dd>Valid prediction time: when standardised error first exceeds 0.25.</dd>
+<dt>b, b<sub>rel</sub>, s</dt><dd>Mean (absolute, relative) and spread of the one-step true-energy change.</dd>
+<dt>b<sub>val</sub></dt><dd>b on validation states; the only b used for checkpoint selection.</dd>
+<dt>B0 oracle</dt><dd>True equations + the same integrator; integrator error only.</dd>
+<dt>HNN</dt><dd>Hamiltonian neural network (M3, M3-s).</dd>
+<dt>Neural ODE</dt><dd>A network that outputs ẋ, integrated numerically (M1).</dd>
+<dt>GNN / G3</dt><dd>Graph network; G3 shares one bond-energy MLP across all edges.</dd>
+<dt>K-step loss</dt><dd>Loss averaged over K unrolled steps, gradients through all of them.</dd>
+<dt>Input noise σ</dt><dd>Gaussian perturbation of the start state during training.</dd>
+<dt>Checkpoint</dt><dd>Saved weights at a training step (20 per run).</dd>
+<dt>Seed</dt><dd>Random initialisation; an independent replicate.</dd>
+<dt>Configuration</dt><dd>One cell of the grid (system, model, K, σ, integrator, Δt).</dd>
+<dt>Base cell</dt><dd>Δt 0.1, K 1, σ 0, RK4 (leapfrog for separable models).</dd>
+<dt>Spearman ρ</dt><dd>Rank correlation, −1 to 1.</dd>
+<dt>Bootstrap CI</dt><dd>Resample seeds 10,000×; the middle 95% of results.</dd>
+<dt>Paired</dt><dd>Both arms resampled on the same seeds.</dd>
+<dt>Gap closure r</dt><dd>(e<sub>M1</sub> − e<sub>M2</sub>)/(e<sub>M1</sub> − e<sub>M3</sub>), share of the HNN gain M2 achieves.</dd>
+<dt>Δt*</dt><dd>Smallest Δt where oracle drift ≥ 10% of the best model's.</dd>
+<dt>Pre-registration</dt><dd>Fixing pass rules before seeing results; tag <code>rules-frozen</code>.</dd>
+<dt>JAX vmap / jit / grad</dt><dd>Batch over seeds / compile / differentiate.</dd>
+</dl>
+</div></section>
+
+<footer><div class="wrap">Built from the repository on branch <code>report-beta</code>: README.md, DECISIONS.md, docs/PLAN.md, results/summary.md, results/verdicts.json, report/report_beta.tex and the source in whydrift/. Every number is taken from those files; figures are the report's own.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

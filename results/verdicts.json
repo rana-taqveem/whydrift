@@ -1,0 +1,1219 @@
+[
+  {
+    "hypothesis": "H1",
+    "scope": "s1/B1",
+    "verdict": "FAIL",
+    "metric": "drift_final",
+    "estimate": 0.7437152391546161,
+    "ci": [
+      0.6327859408433315,
+      0.8449880764582468
+    ],
+    "n": 30,
+    "notes": "|rho| CI upper = 0.845 (pass if < 0.5)",
+    "abs_rho_upper": 0.8449880764582468
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s1/M1",
+    "verdict": "FAIL",
+    "metric": "drift_final",
+    "estimate": 0.7564727954971859,
+    "ci": [
+      0.6261224426486987,
+      0.8479818936250471
+    ],
+    "n": 40,
+    "notes": "|rho| CI upper = 0.848 (pass if < 0.5)",
+    "abs_rho_upper": 0.8479818936250471
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s1/M2",
+    "verdict": "FAIL",
+    "metric": "drift_final",
+    "estimate": 0.7819799777530589,
+    "ci": [
+      0.6456872765167813,
+      0.8800049172999554
+    ],
+    "n": 30,
+    "notes": "|rho| CI upper = 0.880 (pass if < 0.5)",
+    "abs_rho_upper": 0.8800049172999554
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s1/M2s",
+    "verdict": "INCONCLUSIVE",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": 10,
+    "notes": "not evaluable: 1 configurations, 10 rows"
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s1/M3",
+    "verdict": "FAIL",
+    "metric": "drift_final",
+    "estimate": 0.9009380863039401,
+    "ci": [
+      0.8148485793893172,
+      0.9419447830580279
+    ],
+    "n": 40,
+    "notes": "|rho| CI upper = 0.942 (pass if < 0.5)",
+    "abs_rho_upper": 0.9419447830580279
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s1/M3s",
+    "verdict": "FAIL",
+    "metric": "drift_final",
+    "estimate": 0.7039146741678389,
+    "ci": [
+      0.6167770409228668,
+      0.76476254723822
+    ],
+    "n": 80,
+    "notes": "|rho| CI upper = 0.765 (pass if < 0.5)",
+    "abs_rho_upper": 0.76476254723822
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s2/B1",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": -0.7560032109794492,
+    "ci": [
+      -0.8739746039514048,
+      -0.5976729671433759
+    ],
+    "n": 30,
+    "notes": "|rho| CI upper = 0.874 (pass if < 0.5)",
+    "abs_rho_upper": 0.8739746039514048
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s2/M1",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": -0.6910028942827376,
+    "ci": [
+      -0.8158711146329208,
+      -0.4949393470468752
+    ],
+    "n": 40,
+    "notes": "|rho| CI upper = 0.816 (pass if < 0.5)",
+    "abs_rho_upper": 0.8158711146329208
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s2/M2",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": -0.7854064124331978,
+    "ci": [
+      -0.898748804978411,
+      -0.6291318797442338
+    ],
+    "n": 30,
+    "notes": "|rho| CI upper = 0.899 (pass if < 0.5)",
+    "abs_rho_upper": 0.8987488049784109
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s2/M2s",
+    "verdict": "INCONCLUSIVE",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": 10,
+    "notes": "not evaluable: 1 configurations, 10 rows"
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s2/M3",
+    "verdict": "FAIL",
+    "metric": "drift_final",
+    "estimate": 0.9227016885553473,
+    "ci": [
+      0.8478751410304625,
+      0.9654005265137269
+    ],
+    "n": 40,
+    "notes": "|rho| CI upper = 0.965 (pass if < 0.5)",
+    "abs_rho_upper": 0.9654005265137269
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s2/M3s",
+    "verdict": "FAIL",
+    "metric": "drift_final",
+    "estimate": 0.8277074542897328,
+    "ci": [
+      0.7561139647246459,
+      0.8644764343791328
+    ],
+    "n": 80,
+    "notes": "|rho| CI upper = 0.864 (pass if < 0.5)",
+    "abs_rho_upper": 0.8644764343791328
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s3/B1",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": -0.10100479755967565,
+    "ci": [
+      -0.5770342482050729,
+      0.30778899407453325
+    ],
+    "n": 30,
+    "notes": "|rho| CI upper = 0.581 (pass if < 0.5)",
+    "abs_rho_upper": 0.5813020975322849
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s3/G3",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": -0.9487868012673876,
+    "ci": [
+      -0.9629258173251359,
+      -0.939585286838474
+    ],
+    "n": 40,
+    "notes": "|rho| CI upper = 0.963 (pass if < 0.5)",
+    "abs_rho_upper": 0.9629258173251359
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s3/M1",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": -0.5836011420469847,
+    "ci": [
+      -0.8129098440775692,
+      -0.3753062512932625
+    ],
+    "n": 40,
+    "notes": "|rho| CI upper = 0.813 (pass if < 0.5)",
+    "abs_rho_upper": 0.8129098440775692
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s3/M2",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": -0.4260763181332599,
+    "ci": [
+      -0.6349683344196444,
+      -0.17335412039224188
+    ],
+    "n": 30,
+    "notes": "|rho| CI upper = 0.635 (pass if < 0.5)",
+    "abs_rho_upper": 0.6349683344196443
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s3/M2s",
+    "verdict": "INCONCLUSIVE",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": 10,
+    "notes": "not evaluable: 1 configurations, 10 rows"
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s3/M3",
+    "verdict": "PASS",
+    "metric": "vpt",
+    "estimate": 0.15010789070657365,
+    "ci": [
+      -0.1709937387751071,
+      0.39255470800059383
+    ],
+    "n": 40,
+    "notes": "|rho| CI upper = 0.393 (pass if < 0.5)",
+    "abs_rho_upper": 0.3933846702610863
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "s3/M3s",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": -0.8668154394266991,
+    "ci": [
+      -0.8893396273348216,
+      -0.831886763512184
+    ],
+    "n": 80,
+    "notes": "|rho| CI upper = 0.889 (pass if < 0.5)",
+    "abs_rho_upper": 0.8893396273348216
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "class B1",
+    "verdict": "FAIL",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": 3,
+    "notes": "passes in 0 of 3 evaluable systems ({'s1': 'FAIL', 's2': 'FAIL', 's3': 'FAIL'})"
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "class G3",
+    "verdict": "INCONCLUSIVE",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": 1,
+    "notes": "passes in 0 of 1 evaluable systems ({'s3': 'FAIL'})"
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "class M1",
+    "verdict": "FAIL",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": 3,
+    "notes": "passes in 0 of 3 evaluable systems ({'s1': 'FAIL', 's2': 'FAIL', 's3': 'FAIL'})"
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "class M2",
+    "verdict": "FAIL",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": 3,
+    "notes": "passes in 0 of 3 evaluable systems ({'s1': 'FAIL', 's2': 'FAIL', 's3': 'FAIL'})"
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "class M3",
+    "verdict": "FAIL",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": 3,
+    "notes": "passes in 1 of 3 evaluable systems ({'s1': 'FAIL', 's2': 'FAIL', 's3': 'PASS'})"
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "class M3s",
+    "verdict": "FAIL",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": 3,
+    "notes": "passes in 0 of 3 evaluable systems ({'s1': 'FAIL', 's2': 'FAIL', 's3': 'FAIL'})"
+  },
+  {
+    "hypothesis": "H1",
+    "scope": "overall",
+    "verdict": "FAIL",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": 5,
+    "notes": "PASS if every evaluable class passes; FAIL if every one fails; else mixed (E5)"
+  },
+  {
+    "hypothesis": "H2a",
+    "scope": "s1/vpt",
+    "verdict": "INCONCLUSIVE",
+    "metric": "vpt",
+    "estimate": NaN,
+    "ci": [
+      NaN,
+      NaN
+    ],
+    "n": 30,
+    "notes": "CI of e_M1 - e_M3 [0, 0] includes 0"
+  },
+  {
+    "hypothesis": "H2a",
+    "scope": "s1/log10_drift_final",
+    "verdict": "FAIL",
+    "metric": "log10_drift_final",
+    "estimate": 0.28732631078007864,
+    "ci": [
+      0.0650473263398846,
+      0.5110107779764079
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+  },
+  {
+    "hypothesis": "H2a",
+    "scope": "s1",
+    "verdict": "FAIL",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "E6: every evaluable metric must pass"
+  },
+  {
+    "hypothesis": "H2a",
+    "scope": "s2/vpt",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": 0.42565914650720427,
+    "ci": [
+      -0.8439883636679341,
+      0.8948128066537757
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+  },
+  {
+    "hypothesis": "H2a",
+    "scope": "s2/log10_drift_final",
+    "verdict": "FAIL",
+    "metric": "log10_drift_final",
+    "estimate": 0.13497994673448407,
+    "ci": [
+      -0.12882509881479406,
+      0.3525248065595685
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+  },
+  {
+    "hypothesis": "H2a",
+    "scope": "s2",
+    "verdict": "FAIL",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "E6: every evaluable metric must pass"
+  },
+  {
+    "hypothesis": "H2a",
+    "scope": "s3/vpt",
+    "verdict": "PASS",
+    "metric": "vpt",
+    "estimate": 1.023994948431909,
+    "ci": [
+      0.900904413836654,
+      1.154863777194164
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+  },
+  {
+    "hypothesis": "H2a",
+    "scope": "s3/log10_drift_final",
+    "verdict": "FAIL",
+    "metric": "log10_drift_final",
+    "estimate": 0.3778657142471642,
+    "ci": [
+      0.25641203590212297,
+      0.4891562508213216
+    ],
+    "n": 30,
+    "notes": "pass if CI of r above 0.5"
+  },
+  {
+    "hypothesis": "H2a",
+    "scope": "s3",
+    "verdict": "FAIL",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "E6: every evaluable metric must pass"
+  },
+  {
+    "hypothesis": "H2b",
+    "scope": "s1",
+    "verdict": "PASS",
+    "metric": "log10_drift_final",
+    "estimate": 0.11274264744461959,
+    "ci": [
+      -0.15598675091933514,
+      0.35075905851750827
+    ],
+    "n": 20,
+    "notes": "E7: M2s CI [-3.34, -3.00] vs M3s CI [-3.44, -3.06]; pass if they overlap"
+  },
+  {
+    "hypothesis": "H2b",
+    "scope": "s2",
+    "verdict": "PASS",
+    "metric": "log10_drift_final",
+    "estimate": 0.03899301914349751,
+    "ci": [
+      -0.30509621933360564,
+      0.40935632607416117
+    ],
+    "n": 20,
+    "notes": "E7: M2s CI [-3.06, -2.55] vs M3s CI [-3.11, -2.62]; pass if they overlap"
+  },
+  {
+    "hypothesis": "H2b",
+    "scope": "s3",
+    "verdict": "PASS",
+    "metric": "log10_drift_final (M2s - M3s, paired)",
+    "estimate": 0.7549187033797323,
+    "ci": [
+      0.6848822892817292,
+      0.8242463925506179
+    ],
+    "n": 10,
+    "notes": "pass if M2s drifts more: paired CI above 0; G3 mean log10 drift -2.62 [-2.65, -2.59]"
+  },
+  {
+    "hypothesis": "H2b",
+    "scope": "overall",
+    "verdict": "PASS",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "PASS needs S1 and S2 without a gap and S3 with M2s drifting more"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s1/(a) gain M1 - gain M3",
+    "verdict": "FAIL",
+    "metric": "-log10_drift_final",
+    "estimate": 0.1502203620898539,
+    "ci": [
+      -0.3448885938253129,
+      0.621271555436586
+    ],
+    "n": 40,
+    "notes": "pass if CI above 0"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s1/(a) gain B1 - gain M3",
+    "verdict": "FAIL",
+    "metric": "-log10_drift_final",
+    "estimate": -0.19434645781015458,
+    "ci": [
+      -0.6212694446910231,
+      0.21594371022596537
+    ],
+    "n": 40,
+    "notes": "pass if CI above 0"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s1/(b) B1",
+    "verdict": "INCONCLUSIVE",
+    "metric": "-log10_drift_final",
+    "estimate": -0.17240185102677197,
+    "ci": [
+      -0.5097997146592244,
+      0.16167287425917937
+    ],
+    "n": null,
+    "notes": "K = 5 gain CI not above 0: recovery not evaluated (E8)"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s1/(b) M1",
+    "verdict": "INCONCLUSIVE",
+    "metric": "-log10_drift_final",
+    "estimate": 0.1721649688732365,
+    "ci": [
+      -0.24244076528345693,
+      0.5661844884349436
+    ],
+    "n": null,
+    "notes": "K = 5 gain CI not above 0: recovery not evaluated (E8)"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s1/(b) M2",
+    "verdict": "INCONCLUSIVE",
+    "metric": "-log10_drift_final",
+    "estimate": 0.21034426226946623,
+    "ci": [
+      -0.35401499597343067,
+      0.7524284579385428
+    ],
+    "n": null,
+    "notes": "K = 5 gain CI not above 0: recovery not evaluated (E8)"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s1/(b) M3",
+    "verdict": "INCONCLUSIVE",
+    "metric": "-log10_drift_final",
+    "estimate": 0.021944606783382614,
+    "ci": [
+      -0.22936019492753162,
+      0.2887723070944515
+    ],
+    "n": null,
+    "notes": "K = 5 gain CI not above 0: recovery not evaluated (E8)"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s1",
+    "verdict": "FAIL",
+    "metric": "-log10_drift_final",
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "(a) fails; (b) INCONCLUSIVE; capped rule fired; secondary: log10 drift decrease K1 -> K5 per model {'B1': -0.172, 'M1': 0.172, 'M2': 0.21, 'M3': 0.022}"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s2/(a) gain M1 - gain M3",
+    "verdict": "FAIL",
+    "metric": "-log10_drift_final",
+    "estimate": -0.1320489171131083,
+    "ci": [
+      -0.5629076553823037,
+      0.3065338605653154
+    ],
+    "n": 40,
+    "notes": "pass if CI above 0"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s2/(a) gain B1 - gain M3",
+    "verdict": "FAIL",
+    "metric": "-log10_drift_final",
+    "estimate": -0.17090713773277622,
+    "ci": [
+      -0.615574423743211,
+      0.28559773882461814
+    ],
+    "n": 40,
+    "notes": "pass if CI above 0"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s2/(b) B1",
+    "verdict": "INCONCLUSIVE",
+    "metric": "-log10_drift_final",
+    "estimate": 0.12522746773802873,
+    "ci": [
+      -0.2446578894960044,
+      0.4990646111173315
+    ],
+    "n": null,
+    "notes": "K = 5 gain CI not above 0: recovery not evaluated (E8)"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s2/(b) M1",
+    "verdict": "INCONCLUSIVE",
+    "metric": "-log10_drift_final",
+    "estimate": 0.16408568835769666,
+    "ci": [
+      -0.19878077787049986,
+      0.5288809029803638
+    ],
+    "n": null,
+    "notes": "K = 5 gain CI not above 0: recovery not evaluated (E8)"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s2/(b) M2",
+    "verdict": "INCONCLUSIVE",
+    "metric": "-log10_drift_final",
+    "estimate": 0.1761882312010712,
+    "ci": [
+      -0.19926424913929167,
+      0.5629513442350975
+    ],
+    "n": null,
+    "notes": "K = 5 gain CI not above 0: recovery not evaluated (E8)"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s2/(b) M3 noise recovery",
+    "verdict": "FAIL",
+    "metric": "-log10_drift_final",
+    "estimate": -2.568482070197788,
+    "ci": [
+      -12.695842499167462,
+      -1.099303738451442
+    ],
+    "n": null,
+    "notes": "pass if point estimate >= 0.5"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s2",
+    "verdict": "FAIL",
+    "metric": "-log10_drift_final",
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "(a) fails; (b) FAIL; capped rule fired; secondary: log10 drift decrease K1 -> K5 per model {'B1': 0.125, 'M1': 0.164, 'M2': 0.176, 'M3': 0.296}"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s3/(a) gain M1 - gain M3",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": -0.04999999999999538,
+    "ci": [
+      -1.889999999999997,
+      1.8399999999999992
+    ],
+    "n": 40,
+    "notes": "pass if CI above 0"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s3/(a) gain B1 - gain M3",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": -0.04499999999999549,
+    "ci": [
+      -1.884999999999997,
+      1.8451249999999972
+    ],
+    "n": 40,
+    "notes": "pass if CI above 0"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s3/(b) B1 noise recovery",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": -0.20000000000000534,
+    "ci": [
+      -3.0000000000000444,
+      0.5384615384615377
+    ],
+    "n": null,
+    "notes": "pass if point estimate >= 0.5"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s3/(b) M1",
+    "verdict": "INCONCLUSIVE",
+    "metric": "vpt",
+    "estimate": 0.04499999999999993,
+    "ci": [
+      -4.440892098500626e-16,
+      0.09499999999999997
+    ],
+    "n": null,
+    "notes": "K = 5 gain CI not above 0: recovery not evaluated (E8)"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s3/(b) M2 noise recovery",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": -1.1876750700280116,
+    "ci": [
+      -9.500791139240564,
+      -0.08205460362181556
+    ],
+    "n": null,
+    "notes": "pass if point estimate >= 0.5"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s3/(b) M3",
+    "verdict": "INCONCLUSIVE",
+    "metric": "vpt",
+    "estimate": 0.09499999999999531,
+    "ci": [
+      -1.7601250000000015,
+      1.965124999999998
+    ],
+    "n": null,
+    "notes": "K = 5 gain CI not above 0: recovery not evaluated (E8)"
+  },
+  {
+    "hypothesis": "H3",
+    "scope": "s3",
+    "verdict": "FAIL",
+    "metric": "vpt",
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "(a) fails; (b) FAIL; capped rule not fired; secondary: log10 drift decrease K1 -> K5 per model {'B1': -0.181, 'M1': -0.036, 'M2': 0.134, 'M3': 0.058}"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s1/M3s leapfrog dt=0.05",
+    "verdict": "FAIL",
+    "metric": "drift_trend",
+    "estimate": 0.004474782599115955,
+    "ci": [
+      0.00411402906181186,
+      0.004857524477795382
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s1/M3s leapfrog dt=0.1",
+    "verdict": "FAIL",
+    "metric": "drift_trend",
+    "estimate": 0.001143935450974955,
+    "ci": [
+      0.0009757827214325012,
+      0.0013162972689452325
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s1/M3s leapfrog dt=0.2",
+    "verdict": "FAIL",
+    "metric": "drift_trend",
+    "estimate": 0.0003655011294537155,
+    "ci": [
+      0.00028845503488720637,
+      0.0004148784755416948
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s1/M3s leapfrog dt=0.4",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": -4.859501638984783e-05,
+    "ci": [
+      -0.00010469116319726685,
+      -2.4480201536964915e-05
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s1/M3s rk4 dt=0.2",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": 0.002864476157458383,
+    "ci": [
+      0.0011796632357599674,
+      0.0029302185938305456
+    ],
+    "n": 10,
+    "notes": "drifts if CI lower bound > 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s1/M3s rk4 dt=0.4",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": 0.0014514960494281877,
+    "ci": [
+      0.0014510798298534447,
+      0.0014523245170343711
+    ],
+    "n": 10,
+    "notes": "drifts if CI lower bound > 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s1",
+    "verdict": "FAIL",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "every leapfrog cell bounded and RK4 drifting at dt >= 0.2",
+    "dt_star": {
+      "rk4": 0.2,
+      "leapfrog": 0.05
+    }
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s2/M3s leapfrog dt=0.05",
+    "verdict": "FAIL",
+    "metric": "drift_trend",
+    "estimate": 0.0006842777927831464,
+    "ci": [
+      0.000500486606585701,
+      0.000899534512784873
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s2/M3s leapfrog dt=0.1",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": -0.00010594431292708538,
+    "ci": [
+      -0.0001662582976520356,
+      -4.7464307150507304e-05
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s2/M3s leapfrog dt=0.2",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": -4.2053598315093215e-05,
+    "ci": [
+      -5.725841983065223e-05,
+      -1.53477841595971e-05
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s2/M3s leapfrog dt=0.4",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": 7.085442428749129e-06,
+    "ci": [
+      -1.4580841599390302e-05,
+      2.2303488245309566e-05
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s2/M3s rk4 dt=0.2",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": 0.0018860923687972653,
+    "ci": [
+      7.39038158584841e-05,
+      0.0026892021251257413
+    ],
+    "n": 10,
+    "notes": "drifts if CI lower bound > 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s2/M3s rk4 dt=0.4",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": 0.0014694675084641333,
+    "ci": [
+      0.0014482852994021633,
+      0.0014822265659978156
+    ],
+    "n": 10,
+    "notes": "drifts if CI lower bound > 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s2",
+    "verdict": "FAIL",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "every leapfrog cell bounded and RK4 drifting at dt >= 0.2",
+    "dt_star": {
+      "rk4": 0.2,
+      "leapfrog": 0.05
+    }
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s3/M3s leapfrog dt=0.05",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": 1.0619665175377711e-05,
+    "ci": [
+      -0.0005592277570442944,
+      0.000485931407262929
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s3/M3s leapfrog dt=0.1",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": 4.520936004959061e-05,
+    "ci": [
+      -5.5946601225951134e-06,
+      0.0001485398017735155
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s3/M3s leapfrog dt=0.2",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": 0.00015013528928853749,
+    "ci": [
+      -8.29537142419041e-05,
+      0.000211836441076473
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s3/M3s leapfrog dt=0.4",
+    "verdict": "FAIL",
+    "metric": "drift_trend",
+    "estimate": 0.00029775250794743203,
+    "ci": [
+      0.00022515667961142807,
+      0.0004516427694903855
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s3/G3 leapfrog dt=0.05",
+    "verdict": "FAIL",
+    "metric": "drift_trend",
+    "estimate": 0.0003663055849408894,
+    "ci": [
+      7.97626148322662e-05,
+      0.0005283916030322806
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s3/G3 leapfrog dt=0.1",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": -4.8625998035224915e-05,
+    "ci": [
+      -9.078558416245984e-05,
+      2.6311316800184717e-05
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s3/G3 leapfrog dt=0.2",
+    "verdict": "FAIL",
+    "metric": "drift_trend",
+    "estimate": 0.0001033314969007143,
+    "ci": [
+      5.066967981951919e-05,
+      0.00017297662598985956
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s3/G3 leapfrog dt=0.4",
+    "verdict": "FAIL",
+    "metric": "drift_trend",
+    "estimate": 0.00010582142617978625,
+    "ci": [
+      5.824324465142003e-05,
+      0.00025020351217775323
+    ],
+    "n": 10,
+    "notes": "bounded if CI lower bound <= 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s3/M3s rk4 dt=0.2",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": 0.0026528230085992805,
+    "ci": [
+      0.002595950085824272,
+      0.002750926512216173
+    ],
+    "n": 10,
+    "notes": "drifts if CI lower bound > 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s3/M3s rk4 dt=0.4",
+    "verdict": "PASS",
+    "metric": "drift_trend",
+    "estimate": 0.0002611349298742899,
+    "ci": [
+      0.0002419319038153883,
+      0.00027506516657105053
+    ],
+    "n": 10,
+    "notes": "drifts if CI lower bound > 0"
+  },
+  {
+    "hypothesis": "H4",
+    "scope": "s3",
+    "verdict": "FAIL",
+    "metric": null,
+    "estimate": null,
+    "ci": null,
+    "n": null,
+    "notes": "every leapfrog cell bounded and RK4 drifting at dt >= 0.2",
+    "dt_star": {
+      "rk4": 0.1,
+      "leapfrog": 0.05
+    }
+  },
+  {
+    "hypothesis": "H5",
+    "scope": "s1/(a)",
+    "verdict": "PASS",
+    "metric": "rho(|b_rel|, drift) - rho(mse, drift)",
+    "estimate": 0.40780059128264934,
+    "ci": [
+      0.3509432310998163,
+      0.48226917701952365
+    ],
+    "n": 230,
+    "notes": "rho(|b|,drift)=0.941, rho(mse,drift)=0.533; pass if CI above 0",
+    "within_ckpt_index": {
+      "1000": 0.465,
+      "2000": 0.272,
+      "3000": 0.247,
+      "4000": 0.259,
+      "5000": 0.289,
+      "6000": 0.337,
+      "7000": 0.365,
+      "8000": 0.386,
+      "9000": 0.449,
+      "10000": 0.449,
+      "11000": 0.423,
+      "12000": 0.407,
+      "13000": 0.465,
+      "14000": 0.418,
+      "15000": 0.374,
+      "16000": 0.462,
+      "17000": 0.45,
+      "18000": 0.388,
+      "19000": 0.44,
+      "20000": 0.408
+    }
+  },
+  {
+    "hypothesis": "H5",
+    "scope": "s1/(b)",
+    "verdict": "FAIL",
+    "metric": "-log10_drift_final (|b_val| pick - val_loss pick)",
+    "estimate": -0.004444526237857118,
+    "ci": [
+      -0.052024809921257444,
+      0.04420264171879491
+    ],
+    "n": 230,
+    "notes": "paired by seed over 23 runs; same checkpoint picked in 12% of cases; capped rule fired"
+  },
+  {
+    "hypothesis": "H5",
+    "scope": "s2/(a)",
+    "verdict": "PASS",
+    "metric": "rho(|b_rel|, drift) - rho(mse, drift)",
+    "estimate": 0.31561079892198163,
+    "ci": [
+      0.2746670975150739,
+      0.35912381777345
+    ],
+    "n": 230,
+    "notes": "rho(|b|,drift)=0.922, rho(mse,drift)=0.607; pass if CI above 0",
+    "within_ckpt_index": {
+      "1000": 0.07,
+      "2000": 0.096,
+      "3000": 0.165,
+      "4000": 0.214,
+      "5000": 0.314,
+      "6000": 0.322,
+      "7000": 0.349,
+      "8000": 0.344,
+      "9000": 0.301,
+      "10000": 0.311,
+      "11000": 0.323,
+      "12000": 0.335,
+      "13000": 0.34,
+      "14000": 0.373,
+      "15000": 0.341,
+      "16000": 0.363,
+      "17000": 0.33,
+      "18000": 0.347,
+      "19000": 0.3,
+      "20000": 0.316
+    }
+  },
+  {
+    "hypothesis": "H5",
+    "scope": "s2/(b)",
+    "verdict": "FAIL",
+    "metric": "-log10_drift_final (|b_val| pick - val_loss pick)",
+    "estimate": -0.013879568794266592,
+    "ci": [
+      -0.056967005508488544,
+      0.03505039750663619
+    ],
+    "n": 230,
+    "notes": "paired by seed over 23 runs; same checkpoint picked in 11% of cases; capped rule fired"
+  },
+  {
+    "hypothesis": "H5",
+    "scope": "s3/(a)",
+    "verdict": "PASS",
+    "metric": "rho(|b_rel|, drift) - rho(mse, drift)",
+    "estimate": 0.06355459837126254,
+    "ci": [
+      0.03805618218656578,
+      0.08342209571201578
+    ],
+    "n": 270,
+    "notes": "rho(|b|,drift)=0.790, rho(mse,drift)=0.726; pass if CI above 0",
+    "within_ckpt_index": {
+      "1000": -0.019,
+      "2000": -0.044,
+      "3000": -0.026,
+      "4000": -0.05,
+      "5000": -0.03,
+      "6000": -0.006,
+      "7000": 0.027,
+      "8000": 0.057,
+      "9000": 0.059,
+      "10000": 0.027,
+      "11000": 0.073,
+      "12000": 0.091,
+      "13000": 0.075,
+      "14000": 0.08,
+      "15000": 0.11,
+      "16000": 0.092,
+      "17000": 0.054,
+      "18000": 0.067,
+      "19000": 0.085,
+      "20000": 0.064
+    }
+  },
+  {
+    "hypothesis": "H5",
+    "scope": "s3/(b)",
+    "verdict": "FAIL",
+    "metric": "vpt (|b_val| pick - val_loss pick)",
+    "estimate": -2.711759259259259,
+    "ci": [
+      -3.174196759259259,
+      -2.234627314814815
+    ],
+    "n": 270,
+    "notes": "paired by seed over 27 runs; same checkpoint picked in 10% of cases; capped rule not fired"
+  }
+]

@@ -1,0 +1,21 @@
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 1000/20000  train 3.455e-05  val 1.222e-07  |b_val| 4.32e-07  11.6s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 2000/20000  train 9.575e-08  val 6.222e-08  |b_val| 7.59e-07  23.1s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 3000/20000  train 4.980e-08  val 4.019e-08  |b_val| 1.31e-06  34.4s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 4000/20000  train 3.926e-08  val 3.163e-08  |b_val| 1.36e-06  45.5s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 5000/20000  train 4.104e-08  val 3.011e-08  |b_val| 1.17e-06  56.8s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 6000/20000  train 4.237e-08  val 2.649e-08  |b_val| 1.36e-06  68.4s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 7000/20000  train 3.933e-08  val 2.897e-08  |b_val| 1.62e-06  79.7s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 8000/20000  train 3.630e-08  val 1.485e-08  |b_val| 8.83e-07  91.2s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 9000/20000  train 3.232e-08  val 9.291e-09  |b_val| 4.00e-07  102.9s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 10000/20000  train 3.018e-08  val 1.117e-08  |b_val| 4.78e-07  115.9s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 11000/20000  train 2.972e-08  val 1.600e-08  |b_val| 8.29e-07  127.1s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 12000/20000  train 2.705e-08  val 1.111e-08  |b_val| 9.25e-07  138.8s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 13000/20000  train 2.631e-08  val 1.346e-08  |b_val| 1.03e-06  150.2s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 14000/20000  train 2.554e-08  val 1.355e-08  |b_val| 8.34e-07  161.8s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 15000/20000  train 2.441e-08  val 9.785e-09  |b_val| 7.43e-07  173.4s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 16000/20000  train 2.409e-08  val 7.377e-09  |b_val| 4.07e-07  185.0s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 17000/20000  train 2.323e-08  val 1.116e-08  |b_val| 6.27e-07  196.6s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 18000/20000  train 2.187e-08  val 1.016e-08  |b_val| 5.73e-07  208.0s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 19000/20000  train 2.192e-08  val 8.582e-09  |b_val| 6.58e-07  220.6s
+[s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961] step 20000/20000  train 2.044e-08  val 1.773e-08  |b_val| 1.20e-06  232.7s
+runs\pilot\s2_M3s_K1_n0_leapfrog-leapfrog_dt0.1_71a9a961

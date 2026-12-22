@@ -1,0 +1,13 @@
+\begin{tabular}{@{}llcccr@{}}
+\toprule
+Model & learns & $\dot q{=}p$ & cons. & LF & params\\
+\midrule
+B1 & $\Delta x$ per step & no & no & -- & 4,482 / 6,288\\
+M1 & $f_\theta(q,p)$ & no & no & no & 4,482 / 6,288\\
+M2 & $g_\theta(q,p)$ & yes & no & no & 4,417 / 6,239\\
+M2-s & $g_\theta(q)$ & yes & S1/S2$^a$ & yes & 4,486 / 6,327\\
+M3 & $H_\theta(q,p)$ & no$^b$ & HNN & no & 4,417 / 6,231\\
+M3-s & $V_\theta(q)$ & yes & yes & yes & 4,486 / 6,291\\
+G3 & $V_\theta(r)$ per bond & yes & yes & yes & -- / 1,153\\
+\bottomrule
+\end{tabular}

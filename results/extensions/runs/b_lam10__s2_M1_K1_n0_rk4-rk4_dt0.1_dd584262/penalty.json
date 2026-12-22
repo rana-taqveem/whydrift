@@ -1,0 +1,5 @@
+{
+  "penalty": "b",
+  "lam": 10.0,
+  "estimator": "split"
+}

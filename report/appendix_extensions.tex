@@ -1,0 +1,68 @@
+\makeatletter
+\newcommand{\tablerows}[1]{\@@input #1 }
+\makeatother
+\clearpage
+\section{Exploratory checks and interventions}\label{app:extensions}
+\subsection{Which comparisons support the energy-bias result?}
+Table~\ref{tab:robust} uses the original runs. The fixed-step analysis keeps all objectives at $\dt=0.1$. The Table 2 subset keeps the listed learned configurations only, excluding the extra M3-s RK4 comparison. The validation analysis measures both predictors on validation states at the last checkpoint, then compares their rankings against test drift. It selects no checkpoints. Each interval uses 10,000 paired resamples of the ten seed groups, keeping the model set fixed.
+\begin{table}[H]\centering\small
+\caption{\textbf{Sensitivity of H5a.} $N$ counts configuration--seed pairs. $\Delta\rho$ is the first Spearman correlation minus the second. Only the full-grid test was specified before the main runs.}
+\label{tab:robust}
+\begin{tabular}{llrrrrc}\toprule
+System & Subset & $N$ & $\rho(|b|,\mathrm{drift})$ & $\rho(\mathrm{MSE},\mathrm{drift})$ & $\Delta\rho$ & 95\% CI\\\midrule
+\tablerows{tables/robustness}
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Protocol and provenance}
+The proposal anticipated 660 core trainings, ten checkpoints and means over initial conditions. The final protocol used 730 trainings and 20 checkpoints, with medians for VPT and final drift to limit the influence of extreme trajectories. Training and test references span 40 and 400 time units to cover the step-size sweep. The 19,800 learned evaluations comprise 14,600 matched test rows, 4,600 high-energy pendulum rows and 600 integrator swaps. The oracle is separate. The optional intermediate horizons and larger noise level remain open.
+
+The following experiments used 19 separately retrained base configurations at $K=1$, $\sigma=0$, $\dt=0.1$, ten seeds each, plus seven penalty configurations. Regenerating the references reproduced S3 array fingerprints, with small floating-point differences on S1 and S2. We keep these runs separate and compare interventions with their own baselines. Unless stated otherwise, predictor intervals use 2,000 seed-group resamples. Projection and penalty ratios use 10,000 paired seed resamples. These comparisons were chosen after seeing the core results.
+
+\subsection{Deriving the forecast}
+For a nonstationary one-dimensional oscillator, the energy gradient and true flow are orthogonal and span the two-dimensional state space. Their projections describe the local error to first order. Mean projections discard variation across states. For each model we sample 10,000 true test transitions, estimating $b$ and $\tau$ within five equal-width training-energy bins. We use the overall mean for missing bin estimates. These diagnostics use reference states from the evaluated distribution, so they assess association rather than prospective generalisation.
+
+With slowly varying $b$, $E_k-E_0\approx kbE_0$. Linearising the frequency and summing the resulting shifts gives $\omega'(E_0)bE_0\dt\,n(n-1)/2$, approximated by the second term of Eq.~\ref{eq:phase}. We use $\omega=1$ for S1 and $\omega=\pi/[2K(E/2)]$ for S2, where $K$ is the complete elliptic integral of the first kind. We estimate the derivative by centred differences with step $10^{-5}$. We cap absolute forecasts at $\pi$ and take the median across initial conditions. The measured quantity is the median absolute wrapped angle error in the standardised phase plane, an approximation to dynamical phase on the nonlinear pendulum. Percentage errors compare the forecast and observed medians for each model and seed.
+
+\clearpage
+\subsection{One-step predictors and energy correction}
+\begin{figure}[H]\centering
+\includegraphics[width=.83\linewidth]{fig_x2_predictors.pdf}
+\caption{\textbf{Which one-step statistic ranks final state error?} At the final checkpoint the absolute timing bias has rank correlations 0.77, 0.19 and 0.49 on S1--S3. MSE gives 0.53, 0.29 and 0.88. On the chain the flow and energy gradient leave fourteen other directions in state space.}
+\end{figure}
+
+We also computed the absolute mean log-volume change $|\operatorname{mean}\log|\det D\Phi_\theta||$ over 1,000 sampled states. Its drift correlations were 0.90, 0.86 and 0.84 on S1--S3. Volume preservation alone cannot certify conservation of physical energy.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{fig_x1_projection.pdf}
+\caption{\textbf{Oracle-assisted projection.} After each step we apply three Newton updates $x\gets x-(E(x)-E_0)\nabla E(x)/\|\nabla E(x)\|^2$ using true physical energy \citep{hairer2006}. Each bar shows median final standardised state error across seeds. Projection can itself change timing.}
+\end{figure}
+\begin{table}[H]\centering\small
+\caption{\textbf{Error reduction after projection.} Ratio of plain to projected median error. Each bootstrap draw preserves the seed pairing. All ten seeds improved for each listed S2 model.}
+\begin{tabular}{llrrrr}\toprule System & Model & Plain & Projected & Ratio & 95\% CI\\\midrule
+\tablerows{tables/projection}
+\bottomrule\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Training interventions and unsuccessful settings}
+For a per-state error component $u$ (fractional timing or relative energy change), the naive penalty adds $\lambda\bar u^2$ to the training loss. Its expectation includes a batch-variance term. For independent halves $A,B$ of a sampled batch, $\bar u_A\bar u_B$ instead estimates the squared population mean without that term. The product may be negative on an individual batch. We trained separate models and retained the same seed IDs, batch size, data and update budget.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.52\linewidth]{fig_x3_penalty.pdf}
+\caption{\textbf{Timing penalty on S1 M3-s.} Points represent individual seeds. The dashed line uses the global timing estimate $n\dt|\tau|$. Figure~\ref{fig:forecast} uses energy-binned estimates.}
+\end{figure}
+\begin{table}[H]\centering\small
+\caption{\textbf{Split-batch timing penalty at $\lambda=0.03$.} Ratios compare means over ten corresponding seeds. Phase and state error improved in nine seeds. Uncertainty for MSE and energy drift includes a ratio of one.}
+\begin{tabular}{lrrrr}\toprule
+Metric & Base & Penalised & Ratio & Paired 95\% CI\\\midrule
+Phase error (rad) & 0.0806 & 0.0471 & 0.584 & [0.437, 0.768]\\
+Final state error & 0.0817 & 0.0475 & 0.581 & [0.428, 0.769]\\
+One-step MSE & $2.42\,10^{-8}$ & $5.94\,10^{-8}$ & 2.450 & [0.978, 5.649]\\
+Final energy drift & 0.000678 & 0.001079 & 1.591 & [0.933, 2.841]\\
+\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{Other settings.} We tested naive timing penalties of 0.03, 0.3 and 10 on S1 M3-s. Their mean phase errors were 0.057, 0.096 and 0.276 rad, respectively. The split-batch result above is a selected exploratory setting. On S2 M1 the baseline mean final drift was 0.091. Split-batch energy penalties of 10 and 100 raised it to 0.137 and 0.608. The naive energy penalty of 10 gave 0.149. A noisy gradient is one possible explanation. Testing it would require measuring the variability of the penalty gradient directly.
+
+\paragraph{Reproduction.} The repository includes configuration-level metrics, per-seed scores and scripts for the comparisons in this appendix. The paired estimates in \texttt{results/extensions/paired.csv} use the shared seed IDs. Earlier independent-arm summaries are archived separately. No penalty run enters the baseline forecasts or frozen verdicts.

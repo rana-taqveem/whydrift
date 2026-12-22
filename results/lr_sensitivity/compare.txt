@@ -1,0 +1,49 @@
+12 runs: s1_B1_K1_n0_none-none_dt0.1_c7196781, s1_M1_K1_n0_rk4-rk4_dt0.1_e749803c, s1_M2_K1_n0_rk4-rk4_dt0.1_a837e8bd, s1_M3_K1_n0_rk4-rk4_dt0.1_14c67031, s2_B1_K1_n0_none-none_dt0.1_5a3d6c80, s2_M1_K1_n0_rk4-rk4_dt0.1_dd584262, s2_M2_K1_n0_rk4-rk4_dt0.1_023253f2, s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933, s3_B1_K1_n0_none-none_dt0.1_61de7e19, s3_M1_K1_n0_rk4-rk4_dt0.1_deade0b2, s3_M2_K1_n0_rk4-rk4_dt0.1_534d2ba2, s3_M3_K1_n0_rk4-rk4_dt0.1_c8cb1e8e
+
+run                                         VPT const→cos    log10 drift const→cos        MSE const→cos        |b| const→cos
+s1_B1_K1_n0_none-none_dt0.1_c7196781       100.0 → 100.0        -1.38 →  -2.47     9.8e-08 → 1.0e-09     5.5e-05 → 2.1e-06
+s1_M1_K1_n0_rk4-rk4_dt0.1_e749803c         100.0 → 100.0        -1.04 →  -2.53     3.9e-08 → 1.0e-09     1.3e-04 → 2.7e-06
+s1_M2_K1_n0_rk4-rk4_dt0.1_a837e8bd         100.0 → 100.0        -1.66 →  -2.46     2.3e-08 → 4.1e-10     4.7e-05 → 1.8e-06
+s1_M3_K1_n0_rk4-rk4_dt0.1_14c67031         100.0 → 100.0        -3.20 →  -4.22     2.5e-08 → 1.2e-09     1.9e-06 → 2.8e-07
+s2_B1_K1_n0_none-none_dt0.1_5a3d6c80        78.0 → 100.0        -1.20 →  -2.22     7.0e-08 → 2.4e-09     1.0e-04 → 4.9e-06
+s2_M1_K1_n0_rk4-rk4_dt0.1_dd584262          81.6 → 100.0        -1.28 →  -2.18     6.7e-08 → 2.5e-09     7.4e-05 → 5.0e-06
+s2_M2_K1_n0_rk4-rk4_dt0.1_023253f2          89.4 → 100.0        -1.47 →  -2.43     2.4e-08 → 1.6e-09     5.2e-05 → 2.6e-06
+s2_M3_K1_n0_rk4-rk4_dt0.1_e1580933         100.0 → 100.0        -2.68 →  -3.95     2.9e-08 → 2.1e-09     3.0e-06 → 4.6e-07
+s3_B1_K1_n0_none-none_dt0.1_61de7e19         1.7 →   1.7        -0.26 →  -0.43     1.1e-03 → 1.1e-03     7.9e-04 → 1.3e-04
+s3_M1_K1_n0_rk4-rk4_dt0.1_deade0b2           1.7 →   1.7        -0.08 →  -0.22     1.1e-03 → 1.1e-03     7.4e-04 → 8.2e-05
+s3_M2_K1_n0_rk4-rk4_dt0.1_534d2ba2          26.0 →  34.2        -0.82 →  -1.46     1.1e-05 → 1.5e-05     1.7e-04 → 4.1e-05
+s3_M3_K1_n0_rk4-rk4_dt0.1_c8cb1e8e          25.4 →  25.1        -2.04 →  -2.22     2.3e-05 → 2.7e-05     2.4e-05 → 2.5e-05
+
+--- constant: frozen H2a / H5 code on these runs only
+H2a s1/vpt                   INCONCLUSIVE  | CI of e_M1 - e_M3 [0, 0] includes 0
+H2a s1/log10_drift_final     FAIL          +0.287 [+0.065, +0.511] | pass if CI of r above 0.5
+H2a s1                       FAIL          | E6: every evaluable metric must pass
+H2a s2/vpt                   FAIL          +0.426 [-0.844, +0.895] | pass if CI of r above 0.5
+H2a s2/log10_drift_final     FAIL          +0.135 [-0.129, +0.353] | pass if CI of r above 0.5
+H2a s2                       FAIL          | E6: every evaluable metric must pass
+H2a s3/vpt                   PASS          +1.024 [+0.901, +1.155] | pass if CI of r above 0.5
+H2a s3/log10_drift_final     FAIL          +0.378 [+0.256, +0.489] | pass if CI of r above 0.5
+H2a s3                       FAIL          | E6: every evaluable metric must pass
+H5 s1/(a)                    PASS          +0.514 [+0.360, +0.755] | rho(|b|,drift)=0.969, rho(mse,drift)=0.455; pass if CI above 0
+H5 s1/(b)                    FAIL          +0.121 [-0.008, +0.251] | paired by seed over 4 runs; same checkpoint picked in 15% of cases; capped rule fired
+H5 s2/(a)                    PASS          +0.456 [+0.279, +0.674] | rho(|b|,drift)=0.969, rho(mse,drift)=0.514; pass if CI above 0
+H5 s2/(b)                    FAIL          +0.088 [-0.001, +0.178] | paired by seed over 4 runs; same checkpoint picked in 10% of cases; capped rule fired
+H5 s3/(a)                    FAIL          -0.011 [-0.206, +0.136] | rho(|b|,drift)=0.688, rho(mse,drift)=0.700; pass if CI above 0
+H5 s3/(b)                    FAIL          -2.204 [-4.359, -0.199] | paired by seed over 4 runs; same checkpoint picked in 10% of cases; capped rule not fired
+
+--- cosine: frozen H2a / H5 code on these runs only
+H2a s1/vpt                   INCONCLUSIVE  | CI of e_M1 - e_M3 [0, 0] includes 0
+H2a s1/log10_drift_final     FAIL          -0.041 [-0.183, +0.086] | pass if CI of r above 0.5
+H2a s1                       FAIL          | E6: every evaluable metric must pass
+H2a s2/vpt                   INCONCLUSIVE  | CI of e_M1 - e_M3 [0, 0] includes 0
+H2a s2/log10_drift_final     FAIL          +0.139 [+0.055, +0.215] | pass if CI of r above 0.5
+H2a s2                       FAIL          | E6: every evaluable metric must pass
+H2a s3/vpt                   PASS          +1.386 [+1.276, +1.496] | pass if CI of r above 0.5
+H2a s3/log10_drift_final     PASS          +0.620 [+0.596, +0.643] | pass if CI of r above 0.5
+H2a s3                       PASS          | E6: every evaluable metric must pass
+H5 s1/(a)                    PASS          +1.013 [+0.683, +1.358] | rho(|b|,drift)=0.596, rho(mse,drift)=-0.417; pass if CI above 0
+H5 s1/(b)                    FAIL          -0.141 [-0.190, -0.083] | paired by seed over 4 runs; same checkpoint picked in 22% of cases; capped rule fired
+H5 s2/(a)                    PASS          +0.396 [+0.107, +0.775] | rho(|b|,drift)=0.683, rho(mse,drift)=0.287; pass if CI above 0
+H5 s2/(b)                    FAIL          -0.158 [-0.241, -0.069] | paired by seed over 4 runs; same checkpoint picked in 15% of cases; capped rule fired
+H5 s3/(a)                    FAIL          -0.454 [-0.708, -0.226] | rho(|b|,drift)=0.253, rho(mse,drift)=0.706; pass if CI above 0
+H5 s3/(b)                    FAIL          -1.748 [-2.911, -0.744] | paired by seed over 4 runs; same checkpoint picked in 10% of cases; capped rule not fired
