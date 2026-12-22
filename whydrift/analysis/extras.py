@@ -688,7 +688,18 @@ def _h4_dt_panel(ax, cache, system, verdicts, xlabel=True, t_common=50):
         ax.set_xlabel("$\\Delta t$")
 
 
-def fig_h4_compact(cache: dict, verdicts, out: Path):
+def fig_h4_compact(cache: dict, verdicts, out: Path, col=False):
+    if col:  # one column of the two-column report: 2 x 2, the fourth cell holds the legend
+        fig, axes = plt.subplots(2, 2, figsize=(COLW, 3.0))
+        axes = axes.ravel()
+        for j, (ax, system) in enumerate(zip(axes[:3], SYSTEMS)):
+            _h4_dt_panel(ax, cache, system, verdicts, xlabel=j >= 1)
+            if j % 2:
+                ax.set_ylabel("")
+        axes[3].axis("off")
+        axes[3].legend(handles=_h4_legend(), loc="center", ncol=1, fontsize=5.8, frameon=False)
+        fig.tight_layout()
+        return save(fig, out, "rep_fig7b_h4_compact_col")
     fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 1.75))
     for j, (ax, system) in enumerate(zip(axes, SYSTEMS)):
         _h4_dt_panel(ax, cache, system, verdicts)
@@ -1374,6 +1385,7 @@ def make_all(runs="runs", data_dir="data", out="report/figures", tables_out="rep
     paths += fig_h1_h5b(fr, mr, vs, out)
     paths += fig_h4_time(cv, fr, oracle, vs, out)
     paths += fig_h4_compact(cv, vs, out)
+    paths += fig_h4_compact(cv, vs, out, col=True)
     paths += fig_ood_full(cv, fr, rows, data_dir, out)
     paths += fig_ood_full(cv, fr, rows, data_dir, out, col=True)
     paths += fig_jacobian(cv, out, fr)
