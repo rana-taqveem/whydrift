@@ -15,7 +15,7 @@ frozen rules have been applied. This file feeds the final report (PLAN step 10).
 |---|---|---|---|---|
 | **H1** one-step accuracy does not predict stability | FAIL | FAIL | FAIL (M3 alone passes) | **FAIL** |
 | **H2a** M2 closes > ½ of the M1 → M3 gap | FAIL | FAIL | FAIL (passes on VPT, fails on drift) | **FAIL** |
-| **H2b** energy structure matters only with > 1 DOF | PASS | PASS | PASS | **PASS** |
+| **H2b** overlapping oscillator intervals and higher force-model drift on S3 | PASS | PASS | PASS | **PASS** |
 | **H3** K = 5 helps black boxes more; noise recovers ≥ ½ | FAIL | FAIL | FAIL | **FAIL** |
 | **H4** leapfrog bounded at every Δt, RK4 drifts at Δt ≥ 0.2 | FAIL | FAIL | FAIL (RK4 arm passes everywhere) | **FAIL** |
 | **H5a** \|b\| predicts drift better than one-step MSE | PASS | PASS | PASS | **PASS** |
@@ -27,11 +27,11 @@ checkpoints* does not help (H5b). Of the other hypotheses only H2b passes.
 
 ## Per hypothesis
 
-### H1: accuracy vs stability (FAIL). Within a model class, accuracy does predict stability.
+### H1. The weak-association rule failed overall.
 Spearman ρ(one-step MSE, VPT) within each class over configurations × seeds, final checkpoint. S1 uses final drift
 because VPT is capped there. |ρ| CI upper bounds are 0.76–0.97 on S1/S2 for every class. On S3: M3 passes (ρ = 0.15
 [−0.17, 0.39]); B1 narrowly fails (−0.10, upper 0.58); M1, M2, M3-s and G3 fail (|ρ| up to 0.95). M2-s is not evaluable
-(1 configuration). **Reading:** the proposal's "accuracy ≠ stability" is rejected *within* a class. The gap between
+(1 configuration). A failed upper-bound test can also reflect uncertainty. S3 B1 has a CI spanning zero. The gap between
 accuracy and stability shows up *across* classes, which is exactly what H5a measures (fig. 6, bottom row: ρ(MSE, drift)
 pooled = 0.53 / 0.61 / 0.73).
 
@@ -48,10 +48,10 @@ On the chain, learning the acceleration (M2) gives *all* of the HNN's gain in pr
 25.4), but only 13–38% of its drift reduction on any system. Gruver et al.'s claim holds for trajectory accuracy on S3
 and not for energy.
 
-### H2b: energy structure needs > 1 degree of freedom (PASS). Fig. 3.
+### H2b: position-only force versus learned potential (PASS). Fig. 3.
 Leapfrog, Δt 0.1. log10 drift M2-s vs M3-s: S1 −3.16 [−3.34, −3.00] vs −3.28 [−3.44, −3.06] (CIs overlap), S2
 −2.80 [−3.06, −2.55] vs −2.84 [−3.11, −2.62] (overlap). On S3, M2-s drifts more by **0.755 [0.685, 0.824] decades**
-(paired by seed). G3 is the best S3 model: −2.62 [−2.65, −2.59] with **1,153 parameters** vs 6,288 for the MLPs.
+(paired by seed). G3 has the lowest learned drift in the S3 base table at −2.62 [−2.65, −2.59] with **1,153 parameters** vs 6,288 for the MLPs.
 
 ### H3: training objective (FAIL on every system). Fig. 4.
 Mean VPT / log10 drift (K = 1 → K = 5 → σ = 0.01 at K = 1 → K = 20):
@@ -62,7 +62,7 @@ Mean VPT / log10 drift (K = 1 → K = 5 → σ = 0.01 at K = 1 → K = 20):
 | S2 | 78.0/−1.20 → 82.8/−1.33 → 46.2/−0.62 → — | 81.6/−1.28 → 85.2/−1.44 → 46.8/−0.60 → 91.3/−1.55 | 89.4/−1.47 → 89.9/−1.64 → 53.2/−0.71 → — | 100/−2.68 → 100/−2.98 → 77.8/−1.92 → 100/−2.88 |
 | S3 | 1.7/−0.26 → 1.7/−0.08 → 1.7/−0.42 → — | 1.7/−0.08 → 1.7/−0.05 → 1.7/−0.24 → 6.7/−0.12 | 26.0/−0.82 → 29.6/−0.95 → 21.8/−0.81 → — | 25.4/−2.04 → 25.5/−2.09 → 19.9/−1.96 → 27.3/−1.92 |
 
-- (a) The K = 5 gain is not larger for M1 or B1 than for M3 on any system; every CI includes 0. The capped rule
+- (a) The K = 5 gain is not reliably larger for M1 or B1 than for M3 on any system; every CI includes 0. The capped rule
   switched S1 and S2 to drift.
 - (b) The K = 5 gain itself has a CI above 0 only for S2 M3 (drift) and S3 B1/M2 (VPT). There, noise "recovers" −2.6, −0.2
   and −1.2 of it: noise makes things worse, not better.

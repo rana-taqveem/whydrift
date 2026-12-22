@@ -994,7 +994,7 @@ def observed_rows(verdicts, vv):
          f"{est('H2a', 's1/log10_drift_final')}, {est('H2a', 's2/log10_drift_final')}, "
          f"{est('H2a', 's3/log10_drift_final')}",
          [vv("H2a", s) for s in SYSTEMS], ov("H2a")),
-        ("H2b", "no M2-s/M3-s gap on S1, S2; M2-s drifts more on S3",
+        ("H2b", "M2-s/M3-s CIs overlap on S1, S2; M2-s drifts more on S3",
          f"S3 gap {est('H2b', 's3')} {ci('H2b', 's3')} decades",
          [vv("H2b", s) for s in SYSTEMS], ov("H2b")),
         ("H3", "K=5 gain larger for M1, B1 than M3; noise $\\geq\\frac{1}{2}$ of it",
@@ -1052,7 +1052,7 @@ def tables(fr, oracle, verdicts, meta, out: Path) -> dict:
           ("M1", "vector field $f_\\theta(q,p)$", "no", "no", "no", "no"),
           ("M2", "acceleration $g_\\theta(q,p)$", "yes", "no", "no", "no"),
           ("M2-s", "acceleration $g_\\theta(q)$", "yes", "S1/S2 only$^a$", "no", "yes"),
-          ("M3", "energy $H_\\theta(q,p)$", "no$^b$", "yes", "no", "no"),
+          ("M3", "energy $H_\\theta(q,p)$", "no$^b$", "HNN", "no", "no"),
           ("M3-s", "potential $V_\\theta(q)$", "yes", "yes", "no", "yes"),
           ("G3", "bond potential $V_\\theta(r)$", "yes", "yes", "yes", "yes")]
     lines = [r"\begin{tabular}{llccccr}", r"\toprule",

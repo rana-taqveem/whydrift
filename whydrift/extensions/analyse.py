@@ -46,9 +46,17 @@ def _f(x):
         return float("nan")
 
 
+def baseline_dirs(runs_dir):
+    """Exclude X3 runs even when the underlying trainer used a baseline run ID."""
+    for rd in sorted(Path(runs_dir).iterdir()):
+        if (rd.is_dir() and rd.name.startswith(("s1_", "s2_", "s3_"))
+                and not (rd / "penalty.json").exists()):
+            yield rd
+
+
 def load(runs_dir):
     rows = []
-    for rd in sorted(Path(runs_dir).iterdir()):
+    for rd in baseline_dirs(runs_dir):
         m, e = rd / "metrics_test.csv", rd / "ext_test.csv"
         if not (m.exists() and e.exists()):
             continue
@@ -71,6 +79,17 @@ def rho_block(rows, preds, target, n_boot=N_BOOT):
     return out
 
 
+def json_safe(value):
+    """Represent undefined rank correlations and unavailable chain phase as null."""
+    if isinstance(value, dict):
+        return {k: json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(v) for v in value]
+    if isinstance(value, (float, np.floating)) and not np.isfinite(value):
+        return None
+    return value
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("runs_dir")
@@ -80,6 +99,8 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     rows = load(args.runs_dir)
+    if not rows:
+        ap.error("No matched baseline scores in runs_dir")
     report = {}
     preds_traj = {
         "|tau|": lambda r: abs(_f(r["tau_bias"])),
@@ -129,6 +150,9 @@ def main():
                 tot, d, e = forecast_phase(system, E0, tb[k_of], lambda E: bb[k_of], _f(r["dt"]), 1000)
                 fc2.append(np.median(tot)); fd.append(np.median(d)); fe.append(np.median(e))
             fc2 = np.array(fc2)
+            rep["binned_direct_rho"] = spearman_with_ci(fd, ph, seed, n=N_BOOT)[0]
+            positive = ph > 0
+            rep["phase_forecast2_mdape"] = float(np.median(np.abs(fc2[positive] / ph[positive] - 1)))
             ok2 = np.isfinite(ph) & (fc2 > 0)
             rep["phase_forecast2_ratio_median"] = float(np.median(ph[ok2] / fc2[ok2]))
             rep["phase_forecast2_rho"] = spearman_with_ci(fc2[ok2], ph[ok2], seed[ok2], n=N_BOOT)[0]
@@ -141,7 +165,7 @@ def main():
                     w.writerow([system, r["model"], r["seed"], r["phase_err"], f1, f2, d, e])
         # projection
         proj = defaultdict(lambda: defaultdict(list))
-        for rd in sorted(Path(args.runs_dir).iterdir()):
+        for rd in baseline_dirs(args.runs_dir):
             p = rd / "ext_proj_test.csv"
             if p.exists():
                 for r in _read(p):
@@ -151,7 +175,7 @@ def main():
                             proj[r["model"]][f"proj_{k}"].append(_f(r[f"proj_{k}"]))
         rep["projection"] = {m: {k: float(np.median(v)) for k, v in d.items()} for m, d in proj.items()}
         report[system] = rep
-    (out / "summary.json").write_text(json.dumps(report, indent=2, default=float))
+    (out / "summary.json").write_text(json.dumps(json_safe(report), indent=2, default=float, allow_nan=False), newline="\n")
     for system, rep in report.items():
         print(f"\n=== {system}  (final rows {rep['n_final']}, all rows {rep['n_all']}; models {rep['models']})")
         for key in ("traj_err_t1000_final", "traj_vpt_final", "energy_drift_final",

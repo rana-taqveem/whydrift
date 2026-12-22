@@ -1,0 +1,5 @@
+{
+  "penalty": "tau",
+  "lam": 10.0,
+  "estimator": "naive"
+}

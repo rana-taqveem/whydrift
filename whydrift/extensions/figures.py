@@ -17,8 +17,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.stats import spearmanr
 
-from whydrift.extensions.analyse import _f, _read, load
+from whydrift.extensions.analyse import _f, _read, load, baseline_dirs
 
 COLORS = {"B1": "#4C72B0", "M1": "#55A868", "M2": "#DD8452", "M3": "#C44E52",
           "M2s": "#8172B3", "M3s": "#937860", "G3": "#DA8BC3"}
@@ -64,8 +65,8 @@ def fig_forecast(rows, out):
         if p.exists():
             rr = _read(p)
             if s == "s2":
-                panels.append((s, rr, "forecast_tau_only", "S2 pendulum: timing term only"))
-            panels.append((s, rr, "forecast_two_term", f"{SYSTEMS[s]}: timing + energy terms"))
+                panels.append((s, rr, "direct_term", "S2 pendulum, timing only"))
+            panels.append((s, rr, "forecast_two_term", "S1 mass-spring, timing" if s == "s1" else "S2 pendulum, timing + energy"))
     fig, axes = plt.subplots(1, len(panels), figsize=(3.3 * len(panels), 3.3), squeeze=False)
     for j, (s, rr, key, title) in enumerate(panels):
         ax = axes[0, j]
@@ -75,8 +76,9 @@ def fig_forecast(rows, out):
         lim = [1e-4, 4]
         ax.plot(lim, lim, "k:", lw=1, label="measured = forecast")
         ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(lim); ax.set_ylim(lim)
-        ax.set_xlabel("one-step forecast (rad)"); ax.set_ylabel("measured phase error, step 1,000 (rad)")
-        ax.set_title(title, fontsize=9)
+        ax.set_xlabel("one-step forecast (rad)"); ax.set_ylabel("phase error at step 1,000 (rad)" if j == 0 else "")
+        rho = spearmanr([float(r[key]) for r in rr], [float(r["phase_err"]) for r in rr]).statistic
+        ax.set_title(title + f"  (ρ = {rho:.3f})", fontsize=10)
     axes[0, 0].legend(fontsize=7, loc="lower right")
     fig.tight_layout(); fig.savefig(out / "fig_x2_forecast.pdf"); fig.savefig(out / "fig_x2_forecast.png", dpi=150)
     plt.close(fig)
@@ -84,7 +86,7 @@ def fig_forecast(rows, out):
 
 def fig_projection(runs_dir, out):
     data = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
-    for rd in sorted(Path(runs_dir).iterdir()):
+    for rd in baseline_dirs(runs_dir):
         p = rd / "ext_proj_test.csv"
         if p.exists():
             for r in _read(p):
@@ -113,7 +115,7 @@ def fig_penalty(base_dir, pen_dirs, out):
     from whydrift.extensions.penalty_summary import per_seed
     fig, ax = plt.subplots(figsize=(3.6, 3.3))
     styles = [("base (no penalty)", base_dir, "#999999", "o")] + [
-        (Path(d).parent.name.replace("tau_lam", "timing penalty λ="), d, c, "s")
+        ((Path(d).name.split("__")[0] if "__" in Path(d).name else Path(d).parent.name).replace("tau_lam", "timing penalty λ="), d, c, "s")
         for d, c in zip(pen_dirs, ["#4C72B0", "#C44E52", "#55A868"])]
     for label, d, c, mk in styles:
         v = per_seed(d)

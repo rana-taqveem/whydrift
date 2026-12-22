@@ -69,3 +69,28 @@ def test_projection_removes_drift(s1):
     traj = np.asarray(projected_rollout(s1, oracle_stepper(s1, H, "euler"), xs, 200))
     e = np.asarray(s1.energy(traj))
     assert np.max(np.abs(e - e[:, :1]) / e[:, :1]) < 1e-12
+
+
+def test_separate_penalty_runs(tmp_path):
+    from whydrift.extensions.analyse import baseline_dirs
+    for name in ("s1_M3s", "s2_M1", "tau_lam0.03__s1_M3s", "naive_b_lam10__s2_M1"):
+        (tmp_path / name).mkdir()
+    (tmp_path / "s2_M1" / "penalty.json").write_text("{}")
+    assert list(baseline_dirs(tmp_path)) == [tmp_path / "s1_M3s"]
+
+
+def test_penalty_estimators():
+    from whydrift.extensions.penalty import squared_bias
+    x = jnp.array([1., 3., 4., 6.])
+    assert squared_bias(x, "split") == 10
+    assert squared_bias(x, "naive") == 12.25
+
+
+def test_matched_timing_control():
+    from whydrift.extensions.forecast import forecast_phase
+    energy = np.array([0.4, 1.1])
+    for system in ("s1", "s2"):
+        total, direct, indirect = forecast_phase(system, energy, 1e-4,
+                                                 lambda e: np.zeros_like(e), 0.1, 1000)
+        np.testing.assert_allclose(total, direct)
+        np.testing.assert_allclose(indirect, 0)

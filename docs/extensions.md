@@ -1,6 +1,6 @@
 # Extensions: two one-step numbers for two kinds of failure (exploratory)
 
-Branch `extensions`, 22 Dec 2026. **Exploratory**: added after the frozen rules and
+Integrated from saad/extensions, 22 Dec 2026. **Exploratory**: added after the frozen rules and
 verdicts, no pass rule, and nothing here changes a core module, rule or verdict.
 New code is in `whydrift/extensions/` and `tests/test_extensions.py`.
 
@@ -77,8 +77,7 @@ better predictor. "Final state error" is `err_t1000`.
 - **S3:** one-step MSE is the best predictor of both. In one degree of freedom, every
   one-step error lies in the plane spanned by ∇E and f, which are perpendicular, so b
   and τ describe it completely. The chain's 16-dimensional state has 14 more directions,
-  for example energy moving between masses. The two-number picture is therefore exact
-  for 1-DOF systems and incomplete for multi-DOF ones.
+  for example energy moving between masses. The local projections span the oscillator state space away from equilibrium. Their averages discard variation across states.
 - log|det J| is about as good as b for drift, but not better.
 - **Including early checkpoints** (1,200 rows): on S1, one-step MSE matches τ (0.65 vs
   0.58), because undertrained models are bad at everything.
@@ -87,15 +86,14 @@ better predictor. "Final state error" is `err_t1000`.
 
 | | S1 | S2 |
 |---|---|---|
-| τ term only: measured / forecast (median) | 1.02 | 2.98 |
-| τ term only: ρ(forecast, measured) | 0.94 [0.87, 0.97] | 0.20 [−0.03, 0.39] |
+| Global τ only: measured / forecast (median) | 1.02 | 2.98 |
+| Global τ only: ρ(forecast, measured) | 0.94 [0.87, 0.97] | 0.20 [−0.03, 0.39] |
+| Energy-binned direct timing only, ρ | 0.981 | 0.291 |
 | **Two-term forecast: measured / forecast (median)** | **1.05** | **1.02** |
 | **Two-term forecast: ρ** | **0.98** [0.95, 0.99] | **0.98** [0.96, 0.99] |
 | Share of the energy-driven term (median) | 0 | 0.68 |
 
-The phase error after 1,000 steps is forecast from single steps to within a few percent
-(`fig_x2_forecast`). On S2, two thirds of the phase error is energy-driven. Below about
-0.02 rad on S1 there is a floor that the mean bias does not capture.
+The forecast uses averages from 10,000 one-step test transitions and the true frequency law. The median absolute percentage errors are 6.3% on S1 and 8.6% on S2. Relative to the same binned direct term, adding the energy term raises S2 rank correlation from 0.291 to 0.984. S1 has constant frequency. Its two binned forecasts coincide. The reported 0.68 on S2 is a magnitude share of forecast terms, not a causal attribution of observed error.
 
 ### X1. Does fixing the energy fix the trajectory?
 
@@ -109,16 +107,16 @@ Every step is projected back onto E₀. Final-checkpoint medians over seeds:
 | M3 | 0.028 → 0.028 | 0.026 → 0.027 | 0.025 → 0.016 | 0.030 → 0.018 | 100 → 100 |
 | M2-s / M3-s | unchanged | unchanged | unchanged | unchanged | 100 → 100 |
 
-On S3, projection helps only M2 (VPT 26.0 → 36.1).
+On S3 the largest VPT increase was for M2 (26.0 → 36.1).
 
-- **S2:** projection fixes the trajectory, cutting the error 10–20× for the black boxes,
+- **S2:** projection reduces median final state error by factors of 9.57 and 19.82 for the black boxes,
   because their timing error is mostly energy-driven.
 - **S1:** projection removes the amplitude error but not the phase error, which comes
   from τ.
 
 The forecast's energy share (0 on S1, 0.68 on S2) predicts when projection will help.
 
-### X3. Causal test: train with a penalty on the bias
+### X3. Intervention: train with a penalty on the bias
 
 The penalty is λ·bias², with bias² estimated without bias as the product of the means
 over the two halves of each batch.
@@ -129,21 +127,19 @@ over the two halves of each batch.
 |---|---|---|
 | \|τ\| (mean) | 8.0 × 10⁻⁴ [6.0, 10.4] | **4.4 × 10⁻⁴** [2.8, 5.8] |
 | Phase error (mean) | 0.081 [0.061, 0.106] | **0.047** [0.034, 0.060] |
-| Phase error / base | 1 | **0.58** [0.38, 0.85] |
+| Phase error / base | 1 | **0.58** [0.44, 0.77] |
 | Final state error | 0.082 | 0.048 |
 | One-step MSE | 2.4 × 10⁻⁸ | 5.9 × 10⁻⁸ (worse) |
 | Energy drift | 0.07% | 0.11% |
 
-τ fell in 9 of 10 seeds and the phase error in 9 of 10. **The trajectory got better
-while one-step MSE got worse**, because the penalty targets the right one-step number.
-Every point lies on the forecast line (`fig_x3_penalty`).
+Phase error fell in 9 of 10 seeds. The ratio interval above uses 10,000 paired seed resamples in paired.csv. The older JSON summaries sampled arms independently. The mean MSE rose, but the paired interval for its ratio includes one. The result is exploratory and specific to this selected setting.
 
 **What did not work:**
 
 - **Naive estimator (mean of the batch, squared):** τ dropped sharply in about half the
   seeds, but others did not improve, and at λ = 0.3 some became unstable.
 - **λ = 10:** too strong in every form; one-step MSE was up to 75× worse.
-- **Energy-bias penalty, S2, M1:** failed at λ = 10 and 100 with both estimators. |b|
+- **Energy-bias penalty, S2, M1:** failed at λ = 10 with both estimators and at 100 with the split estimator. |b|
   rose instead of falling (8.9 × 10⁻⁵ → 1.6 × 10⁻⁴ at λ = 10) and the trajectory got
   worse. We do not have an explanation yet. One candidate: the per-state relative energy
   change scatters far more than its mean, so the minibatch gradient is mostly noise.
@@ -157,12 +153,26 @@ Every point lies on the forecast line (`fig_x3_penalty`).
 - The forecast is for 1-DOF systems and uses the true ω(E).
 - No pass rule: these are exploratory findings for discussion, not verdicts.
 
-## Reproduce
+## Reproduce from the combined archive
 
-    python -m whydrift.physics.generate --system s1 --out data   # and s2, s3
-    python -m whydrift.train.loop --config whydrift/train/configs/grid/<base-cell config> --data data --out runs_x
-    python -m whydrift.eval.evaluate runs_x/<run> --data data
-    python -m whydrift.extensions.run runs_x/<run> --data data --projection
-    python -m whydrift.extensions.analyse runs_x --data data --out results/extensions
-    python -m whydrift.extensions.figures runs_x --out results/extensions
-    python -m whydrift.extensions.penalty --config <config> --penalty tau --lam 0.03 --data data --out runs_x3
+Run from the root in the project environment.
+
+    python -m whydrift.extensions.analyse results/extensions/runs
+    python -m whydrift.extensions.paired
+    python report/build.py --refresh
+
+The last command also refreshes the figures and other report tables. Baseline analysis reads only directories beginning with s1_, s2_ or s3_ without penalty.json. Check for 60, 60 and 70 final rows. The seven penalty metadata files document estimator, bias type and coefficient inferred from the experiment folder names. The extension summary represents undefined correlations and missing S3 phase as JSON null.
+
+## Retrain separately
+
+Use a fresh output directory and an appropriate grid YAML. Use the seven learned models from Table 2 on S3 and the six applicable models on S1 and S2. Do not include the extra M3-s RK4 runs. The historical extension data were regenerated, so results from the committed S1 and S2 arrays may differ.
+
+    python -m whydrift.train.loop --config CONFIG.yaml --data data --out runs_x
+    python -m whydrift.eval.evaluate RUN_DIR --data data
+    python -m whydrift.extensions.run RUN_DIR --data data --projection
+    python -m whydrift.extensions.analyse runs_x --data data --out local_scores
+    python -m whydrift.extensions.figures runs_x --out local_scores
+
+To train a timing penalty use the S1 M3-s leapfrog configuration. For the energy penalty use S2 M1 and replace tau with b. The estimator options are split and naive. Run evaluation and extension scoring on each resulting directory as above.
+
+    python -m whydrift.extensions.penalty --config CONFIG.yaml --penalty tau --lam 0.03 --estimator split --data data --out runs_x3

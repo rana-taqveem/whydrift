@@ -17,6 +17,7 @@ frozen pipeline unchanged; the run goes to a separate output directory.
 """
 
 import argparse
+import json
 from pathlib import Path
 
 import jax.numpy as jnp
@@ -29,7 +30,16 @@ from whydrift.train.config import load_config
 from whydrift.train.losses import kstep_loss
 
 
-def make_penalised_loss(system, kind: str, lam: float):
+def squared_bias(values, estimator):
+    if estimator == "naive":
+        return jnp.mean(values) ** 2
+    if estimator != "split" or values.shape[0] < 2:
+        raise ValueError("split estimator needs two nonempty halves")
+    half = values.shape[0] // 2
+    return jnp.mean(values[:half]) * jnp.mean(values[half:2 * half])
+
+
+def make_penalised_loss(system, kind: str, lam: float, estimator="split"):
     def loss(params, model, x0, targets, dt, method, sigma_noise, state_std, key):
         base = kstep_loss(params, model, x0, targets, dt, method, sigma_noise, state_std, key)
         x1 = make_stepper(model, params, dt, method)(x0)
@@ -45,8 +55,7 @@ def make_penalised_loss(system, kind: str, lam: float):
         # The per-state values scatter far more than their mean, so mean(batch)^2 is dominated
         # by the scatter (E[mean^2] = bias^2 + var/B). The product of the means of two
         # independent halves is unbiased for bias^2, so the penalty targets the bias itself.
-        half = per_state.shape[0] // 2
-        return base + lam * jnp.mean(per_state[:half]) * jnp.mean(per_state[half:2 * half])
+        return base + lam * squared_bias(per_state, estimator)
     return loss
 
 
@@ -54,15 +63,24 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--penalty", choices=("b", "tau"), required=True)
+    ap.add_argument("--estimator", choices=("split", "naive"), default="split")
     ap.add_argument("--lam", type=float, required=True)
     ap.add_argument("--data", default="data")
     ap.add_argument("--out", default="runs_x3")
     args = ap.parse_args()
     cfg = load_config(args.config, complete=True)
     system = system_for(cfg["system"])
-    loop.kstep_loss = make_penalised_loss(system, args.penalty, args.lam)  # used by loop.train only
-    out = Path(args.out) / f"{args.penalty}_lam{args.lam:g}"
-    print(loop.train(cfg, out, args.data, overwrite=True))
+    prefix = "naive_" if args.estimator == "naive" else ""
+    out = Path(args.out) / f"{prefix}{args.penalty}_lam{args.lam:g}"
+    original = loop.kstep_loss
+    try:
+        loop.kstep_loss = make_penalised_loss(system, args.penalty, args.lam, args.estimator)
+        rd = loop.train(cfg, out, args.data, overwrite=False)
+    finally:
+        loop.kstep_loss = original
+    metadata = dict(penalty=args.penalty, lam=args.lam, estimator=args.estimator)
+    (rd / "penalty.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    print(rd)
 
 
 if __name__ == "__main__":

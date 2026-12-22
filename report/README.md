@@ -1,18 +1,11 @@
-# Report (beta)
+# Final progress report
 
-| File | What |
-|---|---|
-| `report_beta.tex` | report source (two-column, course format: 7-page main text, then references and appendix) |
-| `report_beta.pdf` | built report |
-| `refs.bib` | bibliography |
-| `figures/` | figures; written by `whydrift.analysis.figures` and `whydrift.analysis.extras` |
-| `tables/` | LaTeX tables and `numbers.tex` (every number quoted in the text, as macros); written by `whydrift.analysis.extras` |
+[Read the PDF](report_final.pdf) or edit [the LaTeX source](report_final.tex) and [Appendix D](appendix_extensions.tex).
 
-**Build:** `sh report/build.sh` (Windows: run the same `pdflatex` / `bibtex` / `pdflatex` ×2 commands inside `report/`, or upload this folder to Overleaf).
-**Regenerate figures and tables from `results/` and `runs/`, then build:** `sh report/build.sh figures`.
+From the repository root, run **python report/build.py** with pdfLaTeX and BibTeX on the path. This uses the committed graphics and tables. Keep the repository layout because the extension graphics live in **results/extensions**. The build runs pdfLaTeX, BibTeX and two more pdfLaTeX passes.
 
-Rules for editing:
-- Do not type numbers into the text. Change `whydrift/analysis/extras.py`, rerun it, and use the macros in `tables/numbers.tex`.
-- Do not edit `figures/` or `tables/` by hand; they are overwritten on regeneration.
-- Keep the main text (up to Conclusion, Use of LLMs and Code Availability) within 7 pages.
-- `report/archive/` holds local drafts (mid-report, old versions) and is not pushed.
+With the project development dependencies and LFS files installed, **python report/build.py --refresh** first regenerates plots, schedule comparisons, robustness tables, paired estimates and the 73-configuration CSV. This reads the committed metrics and cached curves. The equivalent shell commands are **sh report/build.sh** and **sh report/build.sh figures**.
+
+The frozen verdicts remain separate. Regenerate them with **python -m whydrift.analysis.hypotheses --out verdicts-local.json** and compare numerical content before updating anything in the archive.
+
+Review the compiled PDF after edits. Main text, disclosures and code availability must fit within seven double-column pages. References and appendices are excluded. The abstract may contain at most 250 words.
